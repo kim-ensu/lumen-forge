@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ru" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101116">
+  <meta name="description" content="Lumen Forge — школа цифрового рисунка. От первого штриха до персонажей и миров, которые оживают на экране.">
+  <title>Lumen Forge — школа цифрового рисунка</title>
+  <link rel="icon" href="assets/mark.png">
+  <link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+  <script src="effects.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#school" aria-label="Lumen Forge, начало холста">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">LUMEN<span>FORGE</span></span>
+    </a>
+    <nav class="chapter-nav" aria-label="Разделы сайта">
+      <a href="#school" aria-current="location">Школа</a>
+      <a href="#studio">Мастерская</a>
+      <a href="#program">Программа</a>
+      <a href="#gallery">Галерея</a>
+    </nav>
+    <a class="header-cta" href="#practice">Попробовать</a>
+  </header>
+
+  <main class="viewport" id="canvas" tabindex="0" aria-label="Горизонтальный холст Lumen Forge">
+    <div class="track">
+      <div class="backdrop" aria-hidden="true">
+        <div class="scene scene--hero"><img src="assets/dawnbringer.jpg" width="3840" height="2304" fetchpriority="high" alt=""></div>
+        <div class="scene scene--studio"></div>
+        <div class="scene scene--program"><img src="assets/skylines.jpg" width="3840" height="1263" alt=""></div>
+        <div class="scene scene--gallery"></div>
+        <div class="scene scene--practice"><img src="assets/spear.jpg" width="1920" height="1108" alt=""></div>
+      </div>
+
+      <section class="chapter hero" id="school" aria-labelledby="school-title">
+        <div class="hero-copy">
+          <div class="hero-ink">
+            <p class="eyebrow"><span aria-hidden="true"></span> Школа цифрового рисунка</p>
+            <h1 id="school-title">Рисуй<br><em>свои миры.</em></h1>
+            <p class="hero-intro">От первого штриха до иллюстрации, в&nbsp;которую хочется войти.</p>
+            <canvas class="hero-pixels" aria-hidden="true" hidden></canvas>
+          </div>
+          <a class="solid-button" href="#program">Смотреть программу</a>
+        </div>
+        <p class="hero-credit art-credit"><cite>Dawnbringer Irelia</cite><span>Bo Chen</span></p>
+      </section>
+
+      <section class="chapter studio" id="studio" aria-labelledby="studio-title">
+        <div class="studio-copy">
+          <p class="eyebrow"><span aria-hidden="true"></span> Мастерская</p>
+          <h2 id="studio-title">Всё начинается<br>с <em>линии.</em></h2>
+          <p class="section-lead">Из нескольких штрихов вырастает персонаж. Разберись, как силуэт, свет и цвет рассказывают его историю.</p>
+          <div class="study-controls">
+            <fieldset class="segmented" aria-label="Этап работы над персонажем">
+              <label><input type="radio" name="study-stage" value="sketch"><span>Эскиз</span></label>
+              <label><input type="radio" name="study-stage" value="color" checked><span>Цвет</span></label>
+            </fieldset>
+            <button type="button" class="text-button study-replay" hidden>Повторить анимацию</button>
+          </div>
+        </div>
+        <figure class="study" data-stage="color">
+          <div class="study-art">
+            <img class="study-sketch" src="assets/character-sketch.jpg" width="944" height="1146" alt="Линейный эскиз персонажа" aria-hidden="true">
+            <img class="study-color" src="assets/character-color.jpg" width="1217" height="1680" alt="Цветная иллюстрация персонажа на фоне голубого неба">
+            <canvas class="study-paint" aria-hidden="true" hidden></canvas>
+          </div>
+          <figcaption class="art-credit"><cite>What's up?</cite><span>Kan Liu</span></figcaption>
+        </figure>
+      </section>
+
+      <section class="chapter program" id="program" aria-labelledby="program-title">
+        <div class="program-copy">
+          <p class="eyebrow"><span aria-hidden="true"></span> Программа</p>
+          <h2 id="program-title">Четыре шага<br>к <em>своей сцене.</em></h2>
+          <div class="module-list" aria-label="Модули программы">
+            <button type="button" class="module" data-module="foundation" aria-pressed="true"><span>01</span> Линия и форма</button>
+            <button type="button" class="module" data-module="light" aria-pressed="false"><span>02</span> Свет и цвет</button>
+            <button type="button" class="module" data-module="character" aria-pressed="false"><span>03</span> Персонаж</button>
+            <button type="button" class="module" data-module="world" aria-pressed="false"><span>04</span> Мир и композиция</button>
+          </div>
+        </div>
+        <figure class="module-art">
+          <div class="module-image" data-module-image="foundation">
+            <img src="assets/foundation-sketch.jpg" width="958" height="1136" alt="Линейный эскиз персонажа в профиль">
+          </div>
+          <figcaption>
+            <p class="module-description" aria-live="polite">Собираем сложный объект из простых форм. Рисуем с натуры и проверяем, читается ли силуэт с первого взгляда.</p>
+            <p class="module-credit">Kan Liu</p>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="chapter gallery" id="gallery" aria-labelledby="gallery-title">
+        <div class="gallery-copy">
+          <p class="eyebrow"><span aria-hidden="true"></span> Галерея</p>
+          <h2 id="gallery-title">Взгляд<br><em>художника.</em></h2>
+          <p class="section-lead">Рассмотри, как авторы работают с&nbsp;движением, тоном и деталями.</p>
+          <button type="button" class="outline-button" data-zoom="0">Открыть галерею</button>
+        </div>
+        <div class="gallery-art">
+          <button type="button" class="artwork artwork--batibat" data-zoom="0" aria-label="Открыть Batibat, John Patrick Ganas">
+            <img src="assets/batibat.jpg" width="1500" height="2250" loading="lazy" alt="">
+            <span>John Patrick Ganas</span>
+          </button>
+          <button type="button" class="artwork artwork--knight" data-zoom="1" aria-label="Открыть иллюстрацию Haiyang">
+            <img src="assets/woodland-knight.jpg" width="1920" height="3003" loading="lazy" alt="">
+            <span>Haiyang</span>
+          </button>
+          <button type="button" class="artwork artwork--air" data-zoom="2" aria-label="Открыть Tying Hair, Kan Liu">
+            <img src="assets/tying-hair.jpg" width="1428" height="2266" loading="lazy" alt="">
+            <span>Kan Liu</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="chapter practice" id="practice" aria-labelledby="practice-title">
+        <div class="practice-copy">
+          <p class="eyebrow"><span aria-hidden="true"></span> Первая практика</p>
+          <h2 id="practice-title">Начни<br>со <em>штриха.</em></h2>
+          <p class="section-lead">Открой любимый редактор и попробуй собрать своего первого героя из простых форм.</p>
+          <button type="button" class="solid-button" id="exercise-open">Открыть задание</button>
+        </div>
+        <p class="art-credit practice-credit"><span>Z.W. Gu</span></p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="scroll-hint"><span class="mouse" aria-hidden="true"></span><span class="scroll-hint-text">Листай холст</span><span class="scroll-hint-mobile">Свайп</span></div>
+    <nav class="timeline" aria-label="Положение на холсте">
+      <a href="#school" aria-label="Школа" aria-current="location"></a>
+      <a href="#studio" aria-label="Мастерская"></a>
+      <a href="#program" aria-label="Программа"></a>
+      <a href="#gallery" aria-label="Галерея"></a>
+      <a href="#practice" aria-label="Первая практика"></a>
+    </nav>
+    <p class="page-count" aria-hidden="true"><span id="current-chapter">01</span><span class="count-divider"></span>05</p>
+  </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-title">
+    <div class="dialog-shell">
+      <header class="dialog-header">
+        <h2 id="lightbox-title">Галерея</h2>
+        <button type="button" class="text-button" data-close>Закрыть</button>
+      </header>
+      <figure class="lightbox-figure">
+        <img id="lightbox-image" alt="">
+        <figcaption aria-live="polite"><cite id="lightbox-name"></cite><span id="lightbox-author"></span></figcaption>
+      </figure>
+      <footer class="lightbox-navigation">
+        <button type="button" class="text-button" id="art-back">Назад</button>
+        <span id="art-position"></span>
+        <button type="button" class="text-button" id="art-next">Дальше</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="exercise" id="exercise" aria-labelledby="exercise-title">
+    <div class="dialog-shell">
+      <header class="dialog-header">
+        <p class="eyebrow"><span aria-hidden="true"></span> Первая практика</p>
+        <button type="button" class="text-button" data-close>Закрыть</button>
+      </header>
+      <h2 id="exercise-title">Герой из простых форм</h2>
+      <ol>
+        <li>Выбери персонажа. Например, пилот, охотница или странник.</li>
+        <li>За пять минут набросай три разных силуэта. Используй круги, треугольники и прямоугольники.</li>
+        <li>Выбери силуэт, у которого поза читается лучше всего. На новом слое добавь свет и одну деталь, которая расскажет, кто этот герой.</li>
+      </ol>
+      <p>Уменьши рисунок до размера миниатюры. Видно ли, что делает персонаж, и куда направлен свет?</p>
+    </div>
+  </dialog>
+</body>
+</html>
