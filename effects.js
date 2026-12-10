@@ -1,5 +1,6 @@
 (() => {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const viewport = document.querySelector(".viewport");
 
   for (const button of document.querySelectorAll(".solid-button, .outline-button, .header-cta")) {
     button.addEventListener("pointermove", event => {
@@ -10,217 +11,227 @@
     });
   }
 
-  function collectInkPixels(group, bounds) {
-    const sample = document.createElement("canvas");
-    const context = sample.getContext("2d", { willReadFrequently: true });
-    const range = document.createRange();
-    const particles = [];
+  function onArrival(chapter, action) {
+    let pending;
+    const observer = new IntersectionObserver(([entry]) => {
+      clearTimeout(pending);
+      if (entry.intersectionRatio < .72) return;
+      pending = setTimeout(() => {
+        stop();
+        action();
+      }, 190);
+    }, { root: viewport, threshold: .72 });
 
-    for (const line of group.querySelectorAll(".eyebrow, h1, .hero-intro")) {
-      const text = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
-      for (let node = text.nextNode(); node; node = text.nextNode()) {
-        const style = getComputedStyle(node.parentElement);
-        const fontSize = Number.parseFloat(style.fontSize);
-        const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-        const size = Math.max(2, Math.min(7, Math.round(fontSize / 16)));
-
-        for (let index = 0; index < node.length; index += 1) {
-          const character = node.data[index];
-          if (!character.trim()) continue;
-
-          range.setStart(node, index);
-          range.setEnd(node, index + 1);
-          const box = range.getBoundingClientRect();
-
-          context.font = font;
-          const metrics = context.measureText(character);
-          const ascent = metrics.actualBoundingBoxAscent;
-          const descent = metrics.actualBoundingBoxDescent;
-          const baseline = box.top + (box.height + metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2;
-          const left = box.left - metrics.actualBoundingBoxLeft;
-          const top = baseline - ascent;
-          const width = metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight;
-          sample.width = Math.max(1, Math.ceil(width / size));
-          sample.height = Math.max(1, Math.ceil((ascent + descent) / size));
-          context.scale(1 / size, 1 / size);
-          context.font = font;
-          context.fillText(character, metrics.actualBoundingBoxLeft, ascent);
-
-          const bitmap = context.getImageData(0, 0, sample.width, sample.height).data;
-          const letterDelay = Math.random() * 1190;
-          for (let row = 0; row < sample.height; row += 1) {
-            for (let col = 0; col < sample.width; col += 1) {
-              const alpha = bitmap[(row * sample.width + col) * 4 + 3] / 255;
-              if (alpha < .18) continue;
-
-              particles.push({
-                x: left - bounds.left + col * size,
-                y: top - bounds.top + row * size,
-                size,
-                alpha,
-                color: style.color,
-                start: letterDelay + Math.random() * 640,
-                driftX: (Math.random() - .5) * size * 5,
-                driftY: (Math.random() - .5) * size * 4
-              });
-            }
-          }
-        }
-      }
+    function stop() {
+      clearTimeout(pending);
+      observer.disconnect();
     }
 
-    return particles;
+    observer.observe(chapter);
+    return stop;
   }
 
-  async function revealOpening() {
-    const group = document.querySelector(".hero-ink");
-    const canvas = group.querySelector(".hero-pixels");
-    const context = canvas.getContext("2d");
-    if (!context || reducedMotion.matches || Math.abs(document.querySelector(".viewport").scrollLeft) > 2) return;
+  function prepareTitle(title) {
+    let fill = document.createElement("span");
+    const lines = [fill];
 
-    group.style.setProperty("--typeset-opacity", "0");
-    await document.fonts.ready;
-
-    const bounds = group.getBoundingClientRect();
-    if (reducedMotion.matches || bounds.right <= 0) {
-      group.style.removeProperty("--typeset-opacity");
-      return;
-    }
-
-    const particles = collectInkPixels(group, bounds);
-    const scale = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.ceil(bounds.width * scale);
-    canvas.height = Math.ceil(bounds.height * scale);
-    context.scale(scale, scale);
-    canvas.hidden = false;
-
-    let start;
-    let frame;
-
-    function finish() {
-      cancelAnimationFrame(frame);
-      canvas.hidden = true;
-      canvas.style.removeProperty("opacity");
-      group.style.removeProperty("--typeset-opacity");
-      window.removeEventListener("resize", finish);
-    }
-
-    function draw(time) {
-      start ??= time;
-      const elapsed = time - start;
-      if (elapsed >= 2770 || reducedMotion.matches) {
-        finish();
-        return;
+    for (const node of Array.from(title.childNodes)) {
+      if (node.nodeName === "BR") {
+        node.remove();
+        fill = document.createElement("span");
+        lines.push(fill);
+      } else {
+        fill.append(node);
       }
-
-      context.clearRect(0, 0, bounds.width, bounds.height);
-      for (const pixel of particles) {
-        if (elapsed < pixel.start) continue;
-        const settled = Math.min(1, (elapsed - pixel.start) / 280);
-        context.globalAlpha = pixel.alpha * (.35 + settled * .65);
-        context.fillStyle = pixel.color;
-        context.fillRect(
-          pixel.x + (1 - settled) * pixel.driftX,
-          pixel.y + (1 - settled) * pixel.driftY,
-          pixel.size - (1 - settled) * .8,
-          pixel.size - (1 - settled) * .8
-        );
-      }
-
-      const sharp = Math.max(0, (elapsed - 2270) / 500);
-      group.style.setProperty("--typeset-opacity", sharp);
-      canvas.style.opacity = 1 - sharp;
-      frame = requestAnimationFrame(draw);
     }
 
-    window.addEventListener("resize", finish);
-    frame = requestAnimationFrame(draw);
+    for (const content of lines) {
+      const row = document.createElement("span");
+      row.className = "title-line";
+      content.className = "title-fill";
+      const outline = content.cloneNode(true);
+      outline.className = "title-contour";
+      outline.setAttribute("aria-hidden", "true");
+      row.append(content, outline);
+      if (title.childElementCount) title.append(document.createTextNode(" "));
+      title.append(row);
+    }
   }
 
-  revealOpening().catch(() => {
-    document.querySelector(".hero-ink").style.removeProperty("--typeset-opacity");
-    document.querySelector(".hero-pixels").hidden = true;
-  });
+  if (!reducedMotion.matches) {
+    for (const chapter of document.querySelectorAll(".chapter")) {
+      prepareTitle(chapter.querySelector("h1, h2"));
+      chapter.classList.add("title-waiting");
+      onArrival(chapter, () => {
+        chapter.classList.remove("title-waiting");
+        chapter.classList.add("title-entered");
+      });
+    }
+  }
 
-  function makeLayer(width, height) {
+  const skinOutline = [
+    `M492 471 C511 437 531 411 567 384 C609 356 627 352 641 328
+     C663 350 677 365 703 372 L727 435 C741 462 728 511 704 545 L681 565
+     L684 624 C696 648 706 680 712 723 L714 806
+     C681 826 652 830 619 841 C573 839 535 821 506 806 L509 730
+     C509 703 518 680 536 657 L542 612 L536 585 C517 571 507 554 499 535 Z`,
+    `M476 690 C441 696 402 695 368 715 C337 740 335 796 326 851
+     L302 959 C315 1004 332 1025 362 1033 L396 1024 L428 974
+     C425 942 414 922 427 886 C435 860 451 849 466 828
+     L481 758 L478 728 Z`,
+    `M748 661 C788 666 816 677 850 692 C884 706 911 760 921 807
+     C935 852 937 890 945 913 L961 964 C951 991 917 1013 890 1022
+     C862 1018 847 994 836 961 L816 905 C803 873 789 843 774 813
+     L759 760 Z`,
+    `M473 1010 C553 999 609 998 665 1008 L770 1038
+     C758 1071 753 1100 761 1126 L782 1219 C724 1198 666 1193 607 1176
+     C546 1162 488 1152 433 1146 C441 1111 463 1081 469 1053 Z`
+  ];
+
+  const clothingOutline = [
+    `M472 680 L520 657 L524 707 L503 727 L497 797
+     C527 817 572 837 616 844 C653 831 687 822 713 797
+     L715 723 L708 646 L737 652 L754 704 L758 777 L782 820
+     C805 852 820 891 818 927 C821 959 799 1013 774 1043
+     C688 1025 602 997 511 1012 L450 1020 C432 984 421 960 420 917
+     C421 882 441 853 462 828 L476 781 L484 727 L476 714 Z`,
+    `M161 918 L248 966 L289 955 C312 988 336 1028 365 1035
+     C388 1029 403 1013 424 985 L437 1032 C430 1071 406 1116 388 1149
+     L342 1167 L308 1224 L279 1217 L241 1257 L231 1300 L198 1244
+     L199 1195 L151 1136 L167 1077 L209 1033 Z`,
+    `M811 1007 L841 969 C855 1001 869 1022 895 1024
+     C920 1018 955 994 962 957 L1058 922 L1030 960
+     C1060 986 1085 1050 1107 1139 L1057 1180 L1040 1245
+     L1006 1270 L952 1260 L928 1225 L975 1175 L991 1108 L962 1080
+     L899 1110 L852 1168 L808 1234 L774 1226 C753 1164 754 1091 777 1045 Z`,
+    `M393 1160 C455 1140 540 1157 625 1180 L741 1206 L797 1244
+     L827 1303 L842 1392 C833 1485 830 1584 837 1680 L216 1680
+     L223 1532 L239 1438 L242 1370 L281 1299 L318 1244 L343 1226 Z`
+  ];
+
+  const hairOutline = [
+    `M659 243 C668 229 706 242 722 264 C750 297 765 336 767 374
+     C770 399 783 420 812 444 L774 435 C782 451 804 473 823 488
+     L784 474 L814 524 L802 535 L811 548 C794 567 780 580 757 589
+     L715 606 L683 593 L681 563 C711 550 734 501 734 460
+     L725 422 L695 376 C670 361 653 344 641 328
+     C659 302 667 267 659 243 Z`,
+    `M640 328 C615 358 566 375 540 411 C526 439 512 455 495 469
+     C496 510 511 549 539 582 L541 604 C504 610 483 597 466 579
+     L472 598 L438 577 L417 550 L397 560 L417 518 L402 520 L434 480
+     L393 481 C407 466 437 448 447 422 L406 443 C438 413 449 392 445 361
+     L404 373 C455 349 471 312 499 290 C530 264 557 234 588 221
+     C616 207 643 210 656 232 C674 257 658 302 640 328 Z`
+  ];
+
+  const detailOutline = [
+    `M707 637 C701 611 711 591 742 586 C771 586 788 603 790 628
+     L776 671 L752 666 L738 652 L718 649 Z
+     M429 692 C413 677 414 650 426 627 C437 603 459 595 481 604
+     C502 613 511 636 520 660 L483 679 L469 687 L454 694 Z`,
+    `M335 1157 C379 1132 461 1140 532 1157 C632 1178 731 1199 790 1232
+     L779 1284 C713 1254 614 1230 517 1212 C462 1195 386 1193 347 1218 Z`,
+    `M905 1075 C931 1065 959 1077 978 1091 C993 1111 991 1153 980 1179
+     L923 1243 L892 1308 L849 1371 L817 1391 L785 1458 L756 1465 L774 1374
+     L797 1308 L785 1293 L807 1221 L831 1205 L855 1135 C871 1101 881 1086 905 1075 Z`,
+    `M797 884 C831 910 862 919 908 935 L946 926 L956 946
+     C933 952 922 952 904 944 C865 931 825 927 799 905 Z
+     M501 578 L567 545 Q575 542 580 550 L515 588 Q507 594 501 578 Z`,
+    `M239 1239 C248 1225 278 1213 301 1211 L324 1233
+     C311 1258 292 1280 278 1302 L250 1354 L233 1413
+     C232 1455 221 1486 203 1505 L173 1510 C178 1477 183 1447 200 1411
+     L224 1354 L236 1287 Z`
+  ];
+
+  const colorPhases = [
+    { label: "Кожа", start: 3610, duration: 720, shapes: skinOutline },
+    { label: "Одежда", start: 4490, duration: 710, shapes: clothingOutline },
+    { label: "Волосы", start: 5350, duration: 630, shapes: hairOutline },
+    { label: "Детали", start: 6100, duration: 650, shapes: detailOutline },
+    { label: "Фон", start: 6860, duration: 940, shapes: [] }
+  ];
+
+  function layer(width, height) {
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
-    return { canvas, context: canvas.getContext("2d") };
+    return canvas.getContext("2d");
   }
 
-  function paintImage(layer, image, fit, yAlign) {
-    const { width, height } = layer.canvas;
-    const fitScale = fit === "contain" ? Math.min : Math.max;
-    const scale = fitScale(width / image.naturalWidth, height / image.naturalHeight);
-    const imageWidth = image.naturalWidth * scale;
-    const imageHeight = image.naturalHeight * scale;
-    layer.context.drawImage(image, (width - imageWidth) / 2, (height - imageHeight) * yAlign, imageWidth, imageHeight);
+  function fade(value) {
+    const position = Math.max(0, Math.min(1, value));
+    return position * position * (3 - 2 * position);
   }
 
-  // Each stroke gives its start time, horizontal start and end, row, curve, and brush width.
-  const inkStrokes = [
-    [0, .35, .72, .07, .035, .12],
-    [.1, .74, .17, .18, -.03, .17],
-    [.23, .18, .83, .31, .035, .18],
-    [.35, .8, .15, .43, -.04, .18],
-    [.49, .10, .91, .55, .045, .18],
-    [.60, .91, .12, .68, -.055, .19],
-    [.72, .09, .89, .80, .05, .18],
-    [.81, .78, .22, .94, -.05, .19]
-  ];
+  function advanceInk(mask, drawing, elapsed) {
+    const { active } = drawing;
 
-  const colorStrokes = [
-    [0, .54, .12, .30, -.15, .25],
-    [.1, .47, .96, .30, .12, .27],
-    [.17, 1.04, -.04, .11, -.07, .26],
-    [.25, -.04, 1.04, .49, .12, .29],
-    [.37, .98, -.02, .64, -.10, .28],
-    [.50, .09, .93, .78, .13, .30],
-    [.65, 1.08, -.08, .95, -.12, .29]
-  ];
+    while (drawing.next < studyStrokes.length && studyStrokes[drawing.next][0] <= elapsed) {
+      active.push({ stroke: studyStrokes[drawing.next], drawn: 0 });
+      drawing.next += 1;
+    }
 
-  function brushMask(layer, strokes, progress) {
-    const { canvas, context } = layer;
-    const { width, height } = canvas;
-    context.clearRect(0, 0, width, height);
-    context.lineCap = "round";
-    context.lineJoin = "round";
-    context.shadowColor = "#000";
+    for (let index = active.length - 1; index >= 0; index -= 1) {
+      const trace = active[index];
+      const [start, duration, points] = trace.stroke;
+      const progress = Math.min(1, (elapsed - start) / duration);
+      const limit = 1 + Math.floor(progress * (points.length - 1));
 
-    for (const [onset, from, to, row, curve, size] of strokes) {
-      const coverage = Math.min(1, Math.max(0, (progress - onset) / .22));
-      if (!coverage) continue;
-
-      context.lineWidth = height * size;
-      context.shadowBlur = height * size * .17;
-      context.beginPath();
-      context.moveTo(width * from, height * row);
-
-      for (let index = 1; index <= 18; index += 1) {
-        const part = coverage * index / 18;
-        const x = from + (to - from) * part;
-        const y = row + curve * Math.sin(Math.PI * part);
-        context.lineTo(width * x, height * y);
+      for (; trace.drawn < limit; trace.drawn += 1) {
+        const [x, y, radius] = points[trace.drawn];
+        mask.beginPath();
+        if (trace.drawn === 0) {
+          mask.arc(x, y, radius, 0, Math.PI * 2);
+          mask.fill();
+        } else {
+          const [lastX, lastY, lastRadius] = points[trace.drawn - 1];
+          mask.lineWidth = radius + lastRadius;
+          mask.moveTo(lastX, lastY);
+          mask.lineTo(x, y);
+          mask.stroke();
+        }
       }
 
-      context.stroke();
+      if (trace.drawn === points.length) active.splice(index, 1);
     }
   }
 
-  function maskImage(blend, image, mask) {
-    const { context, canvas } = blend;
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image.canvas, 0, 0);
-    context.globalCompositeOperation = "destination-in";
-    context.drawImage(mask.canvas, 0, 0);
-    context.globalCompositeOperation = "source-over";
-    return canvas;
+  function colorRegions(context, image, framing, phases, elapsed) {
+    let current = "Линии";
+
+    for (const phase of phases) {
+      if (elapsed < phase.start) break;
+      current = phase.label;
+
+      if (!phase.paths.length) {
+        context.save();
+        context.globalAlpha = fade((elapsed - phase.start) / phase.duration);
+        context.setTransform(framing.scale, 0, 0, framing.scale, framing.x, framing.y);
+        context.drawImage(image, 0, 0);
+        context.restore();
+        continue;
+      }
+
+      phase.paths.forEach((path, index) => {
+        const delay = index * 65;
+        const alpha = fade((elapsed - phase.start - delay) / (phase.duration - delay));
+        if (!alpha) return;
+        context.save();
+        context.globalAlpha = alpha;
+        context.setTransform(framing.scale, 0, 0, framing.scale, framing.x, framing.y);
+        context.clip(path);
+        context.drawImage(image, 0, 0);
+        context.restore();
+      });
+    }
+
+    return current;
   }
 
   const study = document.querySelector(".study");
   const studyArt = study.querySelector(".study-art");
   const studyCanvas = study.querySelector(".study-paint");
+  const status = study.querySelector(".study-phase");
   const studyContext = studyCanvas.getContext("2d");
   const studyImages = {
     sketch: study.querySelector(".study-sketch"),
@@ -245,12 +256,13 @@
     paintRun += 1;
     cancelAnimationFrame(paintFrame);
     studyCanvas.hidden = true;
-    study.removeAttribute("aria-busy");
+    status.hidden = true;
+    status.textContent = "";
   }
 
   async function playPainting() {
     stopPainting();
-    if (reducedMotion.matches || !studyContext) return;
+    if (reducedMotion.matches || !studyContext || typeof studyStrokes === "undefined") return;
 
     const currentRun = paintRun;
     try {
@@ -261,94 +273,85 @@
     if (currentRun !== paintRun || reducedMotion.matches) return;
 
     const bounds = studyArt.getBoundingClientRect();
-    const scale = Math.min(1, 680 / Math.max(bounds.width, bounds.height));
-    const width = Math.max(1, Math.round((bounds.width - 2) * scale));
-    const height = Math.max(1, Math.round((bounds.height - 2) * scale));
+    const resolution = Math.min(1.3, 840 / Math.max(bounds.width, bounds.height));
+    const width = Math.max(1, Math.round((bounds.width - 2) * resolution));
+    const height = Math.max(1, Math.round((bounds.height - 2) * resolution));
     studyCanvas.width = width;
     studyCanvas.height = height;
 
-    const paper = makeLayer(width, height);
-    const painted = makeLayer(width, height);
-    const mask = makeLayer(width, height);
-    const blend = makeLayer(width, height);
-    paper.context.fillStyle = "#fff";
-    paper.context.fillRect(0, 0, width, height);
-    paintImage(paper, studyImages.sketch, "contain", .5);
-    paintImage(painted, studyImages.color, "cover", .25);
+    const { sketch, color } = studyImages;
+    const scale = Math.max(width / color.naturalWidth, height / color.naturalHeight);
+    const framing = { scale, x: (width - color.naturalWidth * scale) / 2, y: (height - color.naturalHeight * scale) * .25 };
+
+    // The supplied sketch sits a little lower and wider in the finished composition.
+    const sketchX = framing.x + 64 * scale;
+    const sketchY = framing.y + 167 * scale;
+    const sketchWidth = sketch.naturalWidth * 1.11 * scale;
+    const sketchHeight = sketch.naturalHeight * 1.21 * scale;
+    const mask = layer(width, height);
+    const traced = layer(width, height);
+    mask.setTransform(scale * 2.22, 0, 0, scale * 2.42, sketchX, sketchY);
+    mask.lineCap = "round";
+    mask.lineJoin = "round";
+
+    const drawing = { next: 0, active: [] };
+    const phases = colorPhases.map(phase => ({ ...phase, paths: phase.shapes.map(shape => new Path2D(shape)) }));
+    const last = phases.at(-1);
+    let start;
 
     setStudyStage("sketch");
-    study.setAttribute("aria-busy", "true");
+    studyContext.fillStyle = "#fff";
+    studyContext.fillRect(0, 0, width, height);
+    status.textContent = "Линии";
+    status.hidden = false;
     studyCanvas.hidden = false;
-    let start;
 
     function draw(time) {
       start ??= time;
       const elapsed = time - start;
-      if (elapsed >= 5260 || reducedMotion.matches) {
+      if (elapsed >= last.start + last.duration || reducedMotion.matches) {
         setStudyStage("color");
         stopPainting();
         return;
       }
 
-      if (elapsed < 2440) {
-        studyContext.fillStyle = "#fff";
-        studyContext.fillRect(0, 0, width, height);
-        brushMask(mask, inkStrokes, elapsed / 1980);
-        studyContext.drawImage(maskImage(blend, paper, mask), 0, 0);
+      studyContext.fillRect(0, 0, width, height);
 
-        if (elapsed > 1720) {
-          studyContext.globalAlpha = Math.min(1, (elapsed - 1720) / 300);
-          studyContext.drawImage(paper.canvas, 0, 0);
-          studyContext.globalAlpha = 1;
-        }
-      } else {
-        const progress = (elapsed - 2440) / 2820;
-        studyContext.drawImage(paper.canvas, 0, 0);
-        brushMask(mask, colorStrokes, progress);
-        studyContext.filter = `saturate(${.55 + progress * .45})`;
-        studyContext.drawImage(maskImage(blend, painted, mask), 0, 0);
-        studyContext.filter = "none";
-
-        if (progress > .82) {
-          studyContext.globalAlpha = (progress - .82) / .18;
-          studyContext.drawImage(painted.canvas, 0, 0);
-          studyContext.globalAlpha = 1;
-        }
+      if (elapsed < 3540) {
+        advanceInk(mask, drawing, elapsed);
+        traced.clearRect(0, 0, width, height);
+        traced.drawImage(sketch, sketchX, sketchY, sketchWidth, sketchHeight);
+        traced.globalCompositeOperation = "destination-in";
+        traced.drawImage(mask.canvas, 0, 0);
+        traced.globalCompositeOperation = "source-over";
+        studyContext.drawImage(traced.canvas, 0, 0);
+        studyContext.globalAlpha = fade((elapsed - 3220) / 320);
       }
 
+      if (studyContext.globalAlpha) studyContext.drawImage(sketch, sketchX, sketchY, sketchWidth, sketchHeight);
+      studyContext.globalAlpha = 1;
+      const label = colorRegions(studyContext, color, framing, phases, elapsed);
+      if (status.textContent !== label) status.textContent = label;
       paintFrame = requestAnimationFrame(draw);
     }
 
     paintFrame = requestAnimationFrame(draw);
   }
 
-  let paintingEntry;
-  const observer = new IntersectionObserver(entries => {
-    clearTimeout(paintingEntry);
-    if (!entries.some(entry => entry.intersectionRatio >= .72)) return;
-    paintingEntry = setTimeout(() => {
-      stopWatchingStudio();
-      playPainting();
-    }, 190);
-  }, { root: document.querySelector(".viewport"), threshold: .72 });
-
-  function stopWatchingStudio() {
-    clearTimeout(paintingEntry);
-    observer.disconnect();
-  }
-
   function updateReplay() {
     replay.hidden = reducedMotion.matches || !studyContext;
   }
 
+  updateReplay();
+  const stopWatchingStudy = replay.hidden ? () => {} : onArrival(document.querySelector(".studio"), playPainting);
   controls.addEventListener("change", event => {
-    stopWatchingStudio();
+    stopWatchingStudy();
     stopPainting();
     setStudyStage(event.target.value);
     if (!reducedMotion.matches) studyArt.animate([{ opacity: .58 }, { opacity: 1 }], { duration: 250, easing: "ease-out" });
   });
   replay.addEventListener("click", () => {
-    stopWatchingStudio();
+    stopWatchingStudy();
     playPainting();
   });
   window.addEventListener("resize", () => {
@@ -358,6 +361,4 @@
     }
   });
   reducedMotion.addEventListener("change", updateReplay);
-  updateReplay();
-  if (!replay.hidden) observer.observe(document.querySelector(".studio"));
 })();

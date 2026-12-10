@@ -10,7 +10,9 @@
   <link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="main.js" defer></script>
+  <script src="study-strokes.js" defer></script>
   <script src="effects.js" defer></script>
+  <script src="sketchbook.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -43,7 +45,6 @@
             <p class="eyebrow"><span aria-hidden="true"></span> Школа цифрового рисунка</p>
             <h1 id="school-title">Рисуй<br><em>свои миры.</em></h1>
             <p class="hero-intro">От первого штриха до иллюстрации, в&nbsp;которую хочется войти.</p>
-            <canvas class="hero-pixels" aria-hidden="true" hidden></canvas>
           </div>
           <a class="solid-button" href="#program">Смотреть программу</a>
         </div>
@@ -68,6 +69,7 @@
             <img class="study-sketch" src="assets/character-sketch.jpg" width="944" height="1146" alt="Линейный эскиз персонажа" aria-hidden="true">
             <img class="study-color" src="assets/character-color.jpg" width="1217" height="1680" alt="Цветная иллюстрация персонажа на фоне голубого неба">
             <canvas class="study-paint" aria-hidden="true" hidden></canvas>
+            <span class="study-phase" role="status" hidden></span>
           </div>
           <figcaption class="art-credit"><cite>What's up?</cite><span>Kan Liu</span></figcaption>
         </figure>
@@ -122,8 +124,29 @@
         <div class="practice-copy">
           <p class="eyebrow"><span aria-hidden="true"></span> Первая практика</p>
           <h2 id="practice-title">Начни<br>со <em>штриха.</em></h2>
-          <p class="section-lead">Открой любимый редактор и попробуй собрать своего первого героя из простых форм.</p>
+          <p class="section-lead">Набросай силуэт героя на холсте. Если хочется начать с подсказки, открой задание.</p>
           <button type="button" class="solid-button" id="exercise-open">Открыть задание</button>
+        </div>
+        <div class="sketchbook" aria-label="Мини-скетчбук">
+          <div class="sketchbook-header">
+            <p class="sketchbook-name">Скетчбук</p>
+            <div class="sketch-palette" role="group" aria-label="Цвет кисти">
+              <button type="button" style="--swatch:#25243a" data-ink="#25243a" aria-label="Тёмные чернила" aria-pressed="true"></button>
+              <button type="button" style="--swatch:#6651b3" data-ink="#6651b3" aria-label="Фиолетовые чернила" aria-pressed="false"></button>
+              <button type="button" style="--swatch:#52671f" data-ink="#52671f" aria-label="Зелёные чернила" aria-pressed="false"></button>
+            </div>
+          </div>
+          <div class="sketch-paper">
+            <canvas class="sketch-surface" tabindex="0" aria-label="Поле для рисунка" aria-describedby="sketch-keys"></canvas>
+            <p class="sketch-hint" aria-hidden="true">Проведи первую линию</p>
+            <span class="sketch-cursor" aria-hidden="true"></span>
+          </div>
+          <p id="sketch-keys" class="visually-hidden">Рисуй указателем или касанием. На клавиатуре перемещай курсор стрелками и удерживай Shift, чтобы рисовать.</p>
+          <div class="sketchbook-tools" aria-label="Действия с рисунком">
+            <button type="button" class="text-button" id="sketch-undo" disabled>Отменить</button>
+            <button type="button" class="text-button" id="sketch-clear" disabled>Очистить</button>
+            <button type="button" class="text-button" id="sketch-save" disabled>Скачать PNG</button>
+          </div>
         </div>
         <p class="art-credit practice-credit"><span>Z.W. Gu</span></p>
       </section>
