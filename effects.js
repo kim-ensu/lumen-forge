@@ -322,24 +322,33 @@
     paintFrame = requestAnimationFrame(draw);
   }
 
+  let paintingEntry;
   const observer = new IntersectionObserver(entries => {
+    clearTimeout(paintingEntry);
     if (!entries.some(entry => entry.intersectionRatio >= .72)) return;
-    observer.disconnect();
-    playPainting();
+    paintingEntry = setTimeout(() => {
+      stopWatchingStudio();
+      playPainting();
+    }, 190);
   }, { root: document.querySelector(".viewport"), threshold: .72 });
+
+  function stopWatchingStudio() {
+    clearTimeout(paintingEntry);
+    observer.disconnect();
+  }
 
   function updateReplay() {
     replay.hidden = reducedMotion.matches || !studyContext;
   }
 
   controls.addEventListener("change", event => {
-    observer.disconnect();
+    stopWatchingStudio();
     stopPainting();
     setStudyStage(event.target.value);
     if (!reducedMotion.matches) studyArt.animate([{ opacity: .58 }, { opacity: 1 }], { duration: 250, easing: "ease-out" });
   });
   replay.addEventListener("click", () => {
-    observer.disconnect();
+    stopWatchingStudio();
     playPainting();
   });
   window.addEventListener("resize", () => {
