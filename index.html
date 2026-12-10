@@ -12,7 +12,6 @@
   <script src="main.js" defer></script>
   <script src="study-strokes.js" defer></script>
   <script src="effects.js" defer></script>
-  <script src="sketchbook.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -87,12 +86,17 @@
           </div>
         </div>
         <figure class="module-art">
-          <div class="module-image" data-module-image="foundation">
-            <img src="assets/foundation-sketch.jpg" width="958" height="1136" alt="Линейный эскиз персонажа в профиль">
+          <div class="module-image" id="program-artwork">
+            <div class="module-layer is-current" data-module-image="foundation">
+              <img src="assets/foundation-sketch.jpg" width="958" height="1136" alt="Линейный эскиз персонажа в профиль">
+            </div>
           </div>
           <figcaption>
-            <p class="module-description" aria-live="polite">Собираем сложный объект из простых форм. Рисуем с натуры и проверяем, читается ли силуэт с первого взгляда.</p>
-            <p class="module-credit">Kan Liu</p>
+            <p class="module-description">Собираем сложный объект из простых форм. Рисуем с натуры и проверяем, читается ли силуэт с первого взгляда.</p>
+            <div class="module-aside">
+              <p class="module-credit">Kan Liu</p>
+              <button type="button" class="module-autoplay" id="module-autoplay" aria-controls="program-artwork" aria-pressed="false" hidden>Автопоказ</button>
+            </div>
           </figcaption>
         </figure>
       </section>
@@ -124,30 +128,17 @@
         <div class="practice-copy">
           <p class="eyebrow"><span aria-hidden="true"></span> Первая практика</p>
           <h2 id="practice-title">Начни<br>со <em>штриха.</em></h2>
-          <p class="section-lead">Набросай силуэт героя на холсте. Если хочется начать с подсказки, открой задание.</p>
+          <p class="section-lead">Придумай героя, которого можно узнать по одному силуэту. Короткий этюд поможет начать в любимом редакторе.</p>
           <button type="button" class="solid-button" id="exercise-open">Открыть задание</button>
         </div>
-        <div class="sketchbook" aria-label="Мини-скетчбук">
-          <div class="sketchbook-header">
-            <p class="sketchbook-name">Скетчбук</p>
-            <div class="sketch-palette" role="group" aria-label="Цвет кисти">
-              <button type="button" style="--swatch:#25243a" data-ink="#25243a" aria-label="Тёмные чернила" aria-pressed="true"></button>
-              <button type="button" style="--swatch:#6651b3" data-ink="#6651b3" aria-label="Фиолетовые чернила" aria-pressed="false"></button>
-              <button type="button" style="--swatch:#52671f" data-ink="#52671f" aria-label="Зелёные чернила" aria-pressed="false"></button>
-            </div>
-          </div>
-          <div class="sketch-paper">
-            <canvas class="sketch-surface" tabindex="0" aria-label="Поле для рисунка" aria-describedby="sketch-keys"></canvas>
-            <p class="sketch-hint" aria-hidden="true">Проведи первую линию</p>
-            <span class="sketch-cursor" aria-hidden="true"></span>
-          </div>
-          <p id="sketch-keys" class="visually-hidden">Рисуй указателем или касанием. На клавиатуре перемещай курсор стрелками и удерживай Shift, чтобы рисовать.</p>
-          <div class="sketchbook-tools" aria-label="Действия с рисунком">
-            <button type="button" class="text-button" id="sketch-undo" disabled>Отменить</button>
-            <button type="button" class="text-button" id="sketch-clear" disabled>Очистить</button>
-            <button type="button" class="text-button" id="sketch-save" disabled>Скачать PNG</button>
-          </div>
-        </div>
+        <aside class="practice-brief" aria-labelledby="brief-title">
+          <p class="brief-duration">Этюд · 10 минут</p>
+          <h3 id="brief-title">Герой против ветра</h3>
+          <dl>
+            <div><dt>Сюжет</dt><dd>Странник делает шаг навстречу ветру.</dd></div>
+            <div><dt>Ограничение</dt><dd>Три простые формы и один цветовой акцент.</dd></div>
+          </dl>
+        </aside>
         <p class="art-credit practice-credit"><span>Z.W. Gu</span></p>
       </section>
     </div>
@@ -189,13 +180,13 @@
         <p class="eyebrow"><span aria-hidden="true"></span> Первая практика</p>
         <button type="button" class="text-button" data-close>Закрыть</button>
       </header>
-      <h2 id="exercise-title">Герой из простых форм</h2>
+      <h2 id="exercise-title">Герой против ветра</h2>
       <ol>
-        <li>Выбери персонажа. Например, пилот, охотница или странник.</li>
-        <li>За пять минут набросай три разных силуэта. Используй круги, треугольники и прямоугольники.</li>
-        <li>Выбери силуэт, у которого поза читается лучше всего. На новом слое добавь свет и одну деталь, которая расскажет, кто этот герой.</li>
+        <li>За две минуты набросай три позы странника, который делает шаг навстречу ветру.</li>
+        <li>За пять минут собери самую выразительную позу из кругов, треугольников и прямоугольников. Покажи ветер наклоном корпуса или развевающейся одеждой.</li>
+        <li>За три минуты добавь один цветовой акцент. Например, выдели шарф или деталь снаряжения.</li>
       </ol>
-      <p>Уменьши рисунок до размера миниатюры. Видно ли, что делает персонаж, и куда направлен свет?</p>
+      <p>Уменьши рисунок до размера миниатюры. Понятно ли по силуэту, куда движется герой и откуда дует ветер?</p>
     </div>
   </dialog>
 </body>

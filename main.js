@@ -167,31 +167,121 @@ const modules = {
   }
 };
 
-const moduleButtons = document.querySelectorAll(".module");
+const moduleList = document.querySelector(".module-list");
+const moduleButtons = [...moduleList.querySelectorAll(".module")];
 const moduleFrame = document.querySelector(".module-image");
-const moduleImage = moduleFrame.querySelector("img");
 const moduleCredit = document.querySelector(".module-credit");
 const moduleDescription = document.querySelector(".module-description");
+const moduleAutoplay = document.querySelector("#module-autoplay");
+const moduleLayers = moduleButtons.map((button, index) => {
+  if (!index) return moduleFrame.querySelector(".module-layer");
 
-for (const button of moduleButtons) {
-  button.addEventListener("click", () => {
-    if (button.getAttribute("aria-pressed") === "true") return;
-    const key = button.dataset.module;
-    const module = modules[key];
+  const key = button.dataset.module;
+  const item = modules[key];
+  const layer = document.createElement("div");
+  layer.className = "module-layer";
+  layer.dataset.moduleImage = key;
+  layer.setAttribute("aria-hidden", "true");
 
-    for (const item of moduleButtons) item.setAttribute("aria-pressed", String(item === button));
-    moduleFrame.dataset.moduleImage = key;
-    moduleImage.src = `assets/${module.image}`;
-    moduleImage.alt = module.alt;
-    moduleCredit.textContent = module.author;
-    moduleDescription.textContent = module.description;
+  const image = new Image();
+  image.decoding = "async";
+  image.src = `assets/${item.image}`;
+  image.alt = item.alt;
+  layer.append(image);
+  moduleFrame.append(layer);
+  return layer;
+});
 
-    if (!reducedMotion.matches) {
-      for (const animation of moduleImage.getAnimations()) animation.cancel();
-      moduleImage.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 310, easing: "ease-out" });
-    }
-  });
+let currentModule = 0;
+let moduleTimer;
+let moduleRequest = 0;
+let programVisible = false;
+let moduleHover = false;
+let autoModules = !reducedMotion.matches;
+
+function canRotateModules() {
+  return autoModules && programVisible && !document.hidden &&
+    !moduleHover && !moduleList.matches(":has(:focus-visible)");
 }
+
+function scheduleModule(next = (currentModule + 1) % moduleButtons.length) {
+  clearTimeout(moduleTimer);
+  if (canRotateModules()) moduleTimer = setTimeout(() => showModule(next, true), 5200);
+}
+
+async function showModule(index, automatic = false) {
+  const request = ++moduleRequest;
+  clearTimeout(moduleTimer);
+  if (index === currentModule) {
+    scheduleModule();
+    return;
+  }
+
+  const layer = moduleLayers[index];
+  try {
+    await layer.querySelector("img").decode();
+  } catch {
+    if (request === moduleRequest) scheduleModule((index + 1) % moduleButtons.length);
+    return;
+  }
+  if (request !== moduleRequest) return;
+  if (automatic && !canRotateModules()) return;
+
+  const outgoing = moduleLayers[currentModule];
+  outgoing.classList.remove("is-current");
+  outgoing.setAttribute("aria-hidden", "true");
+  moduleButtons[currentModule].setAttribute("aria-pressed", "false");
+
+  currentModule = index;
+  layer.classList.add("is-current");
+  layer.removeAttribute("aria-hidden");
+  const button = moduleButtons[index];
+  const item = modules[button.dataset.module];
+  button.setAttribute("aria-pressed", "true");
+  moduleCredit.textContent = item.author;
+  moduleDescription.textContent = item.description;
+
+  if (!reducedMotion.matches) {
+    for (const animation of moduleDescription.getAnimations()) animation.cancel();
+    moduleDescription.animate([{ opacity: .45, translate: "0 3px" }, { opacity: 1, translate: "0 0" }], {
+      duration: 480,
+      easing: "ease-out"
+    });
+  }
+
+  scheduleModule();
+}
+
+function setModuleAutoplay(enabled) {
+  autoModules = enabled;
+  moduleAutoplay.setAttribute("aria-pressed", String(enabled));
+  scheduleModule();
+}
+
+moduleButtons.forEach((button, index) => button.addEventListener("click", () => showModule(index)));
+moduleAutoplay.hidden = false;
+setModuleAutoplay(autoModules);
+moduleAutoplay.addEventListener("click", () => setModuleAutoplay(!autoModules));
+reducedMotion.addEventListener("change", event => setModuleAutoplay(!event.matches));
+
+moduleList.addEventListener("pointerenter", event => {
+  if (event.pointerType !== "mouse") return;
+  moduleHover = true;
+  scheduleModule();
+});
+moduleList.addEventListener("pointerleave", () => {
+  moduleHover = false;
+  scheduleModule();
+});
+moduleList.addEventListener("focusin", () => scheduleModule());
+moduleList.addEventListener("focusout", () => queueMicrotask(() => scheduleModule()));
+document.addEventListener("visibilitychange", () => scheduleModule());
+
+const programObserver = new IntersectionObserver(([entry]) => {
+  programVisible = entry.intersectionRatio >= .6;
+  scheduleModule();
+}, { root: canvas, threshold: .6 });
+programObserver.observe(document.querySelector(".program"));
 
 const artworks = [
   { file: "batibat.jpg", title: "Batibat", author: "John Patrick Ganas", alt: "Фигура с ветвями, напоминающими руки, на фиолетовом фоне" },

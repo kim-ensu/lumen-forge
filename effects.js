@@ -59,13 +59,21 @@
   }
 
   if (!reducedMotion.matches) {
-    for (const chapter of document.querySelectorAll(".chapter")) {
-      prepareTitle(chapter.querySelector("h1, h2"));
-      chapter.classList.add("title-waiting");
-      onArrival(chapter, () => {
+    const titles = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio < .08) continue;
+        const chapter = entry.target.closest(".chapter");
         chapter.classList.remove("title-waiting");
         chapter.classList.add("title-entered");
-      });
+        titles.unobserve(entry.target);
+      }
+    }, { root: viewport, threshold: .08 });
+
+    for (const chapter of document.querySelectorAll(".chapter")) {
+      const title = chapter.querySelector("h1, h2");
+      prepareTitle(title);
+      chapter.classList.add("title-waiting");
+      titles.observe(title);
     }
   }
 
