@@ -32,6 +32,7 @@
   }
 
   function prepareTitle(title) {
+    title.classList.add("animated-title");
     let fill = document.createElement("span");
     const lines = [fill];
 
@@ -49,25 +50,29 @@
       const row = document.createElement("span");
       row.className = "title-line";
       content.className = "title-fill";
+      const guide = content.cloneNode(true);
+      guide.className = "title-guide";
+      guide.setAttribute("aria-hidden", "true");
       const outline = content.cloneNode(true);
       outline.className = "title-contour";
       outline.setAttribute("aria-hidden", "true");
-      row.append(content, outline);
+      row.append(guide, outline, content);
       if (title.childElementCount) title.append(document.createTextNode(" "));
       title.append(row);
     }
   }
 
   if (!reducedMotion.matches) {
+    const titleThreshold = .62;
     const titles = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        if (entry.intersectionRatio < .08) continue;
+        if (entry.intersectionRatio < titleThreshold) continue;
         const chapter = entry.target.closest(".chapter");
         chapter.classList.remove("title-waiting");
         chapter.classList.add("title-entered");
         titles.unobserve(entry.target);
       }
-    }, { root: viewport, threshold: .08 });
+    }, { root: viewport, threshold: titleThreshold });
 
     for (const chapter of document.querySelectorAll(".chapter")) {
       const title = chapter.querySelector("h1, h2");
@@ -75,6 +80,12 @@
       chapter.classList.add("title-waiting");
       titles.observe(title);
     }
+
+    const practiceBackdrop = document.querySelector(".scene--practice");
+    const practiceLight = new IntersectionObserver(([entry]) => {
+      practiceBackdrop.classList.toggle("art-in-view", entry.intersectionRatio >= .55);
+    }, { root: viewport, threshold: .55 });
+    practiceLight.observe(document.querySelector(".practice"));
   }
 
   const skinOutline = [
