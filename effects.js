@@ -80,12 +80,6 @@
       chapter.classList.add("title-waiting");
       titles.observe(title);
     }
-
-    const practiceBackdrop = document.querySelector(".scene--practice");
-    const practiceLight = new IntersectionObserver(([entry]) => {
-      practiceBackdrop.classList.toggle("art-in-view", entry.intersectionRatio >= .55);
-    }, { root: viewport, threshold: .55 });
-    practiceLight.observe(document.querySelector(".practice"));
   }
 
   const skinOutline = [

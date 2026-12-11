@@ -336,47 +336,13 @@ cite, em { font-style: normal; }
   mask-image: linear-gradient(90deg, transparent, #000 31%);
 }
 
-.scene--practice .practice-art {
-  position: absolute;
-  inset-block: 0;
+.scene--practice img {
   left: 34vw;
   width: 91vw;
-  isolation: isolate;
-  overflow: hidden;
   opacity: .83;
+  object-position: 53% 46%;
   transform: translateX(calc(var(--velocity) * -.43)) scale(1.028);
   mask-image: linear-gradient(90deg, transparent, #000 39%);
-}
-
-.practice-art img { object-position: 53% 46%; }
-
-.practice-art::after {
-  content: "";
-  position: absolute;
-  inset: -24% -32%;
-  background: radial-gradient(ellipse at 51% 103%,
-    transparent 41%,
-    #9073fc00 45%,
-    #9979ff5e 51%,
-    #62b9ff6f 56%,
-    #8beed472 60%,
-    #f6e8aa58 64%,
-    #f0ad9c22 67%,
-    transparent 72%);
-  mix-blend-mode: screen;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.scene--practice.art-in-view .practice-art::after {
-  animation: art-color-wave 9.6s ease-in-out infinite;
-}
-
-@keyframes art-color-wave {
-  0%, 4% { transform: translate3d(-62%, 9%, 0) rotate(-17deg); opacity: 0; }
-  18% { opacity: .82; }
-  43% { opacity: .91; }
-  66%, 100% { transform: translate3d(58%, -13%, 0) rotate(13deg); opacity: 0; }
 }
 
 .scene--practice::after {
@@ -1054,14 +1020,13 @@ dialog::backdrop { background: #0c0d13d9; backdrop-filter: blur(9px); }
   }
   .scene--studio { left: 78vw; width: 151vw; }
   .scene--program { left: 185vw; width: 141vw; }
-  .scene--practice .practice-art {
-    bottom: auto;
+  .scene--practice img {
     left: 12vw;
     width: 106vw;
     height: 79%;
+    object-position: 56% top;
     mask-image: linear-gradient(0deg, transparent, #000 46%);
   }
-  .practice-art img { object-position: 56% top; }
   .scene--practice::after { background: linear-gradient(0deg, #101116 4%, #101116 10%, rgba(16,17,22,.56) 46%, transparent 74%, rgba(16,17,22,.52)); }
 
   .studio, .program, .gallery { align-content: center; }
@@ -1133,6 +1098,6 @@ dialog::backdrop { background: #0c0d13d9; backdrop-filter: blur(9px); }
   .track { --velocity: 0px !important; }
   .title-waiting .title-fill { opacity: 1; }
   .title-contour, .title-guide { display: none; }
-  .brand-name, .scene--practice.art-in-view .practice-art::after { animation: none; }
+  .brand-name { animation: none; }
   .header-cta, .solid-button, .outline-button { transform: none !important; }
 }
