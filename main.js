@@ -10,6 +10,66 @@ const timelineLinks = Array.from(timeline.querySelectorAll("a"));
 const chapterNumber = document.querySelector("#current-chapter");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+// Each group spans one chapter. x/y are percentages of the artwork area,
+// followed by width in vw, rotation in degrees and the parallax multiplier.
+const motifs = [
+  [
+    ["petal", 39, 8, 2.4, 86, .8], ["bud", 35, 13, 1.2, 35, .6],
+    ["petal", 85, 23, 3.9, 62, 1.5], ["bud", 90, 16, 1.6, 125, .7],
+    ["petal", 45, 80, 2.5, 135, 1], ["bud", 39, 88, 1.4, 30, .65],
+    ["silk", 89, 77, 34, -9, 1.25]
+  ],
+  [
+    ["petal", 27, 8, 2.2, 102, .85], ["bud", 34, 12, 1, 155, .6],
+    ["petal", 46, 74, 3.4, 48, 1.3], ["bud", 41, 81, 1.7, -22, .9],
+    ["petal", 96, 27, 3.1, 110, 1.2]
+  ],
+  [
+    ["cord", 38, 89, 20, -6, 1.3], ["petal", 26, 79, 2.2, 18, .8],
+    ["petal", 46, 20, 2.8, 111, 1.25], ["bud", 41, 14, 1.4, 3, .7],
+    ["petal", 96, 93, 2.8, 75, 1.45]
+  ],
+  [
+    ["petal", 10, 9, 2.1, 34, .8], ["petal", 34, 21, 3.6, 106, 1.35],
+    ["bud", 39, 13, 1.6, 124, .65], ["bud", 27, 79, 2, -13, .8],
+    ["petal", 34, 86, 4.3, 35, 1.6], ["petal", 95, 29, 2.6, 130, 1.1],
+    ["bud", 98, 21, 1.3, 65, .6]
+  ],
+  [
+    ["petal", 6, 15, 2.3, 55, .8], ["bud", 12, 9, 1.4, 18, .7],
+    ["sash", 48, 79, 14, -24, 1.3], ["petal", 36, 87, 2.8, 69, 1.1],
+    ["petal", 89, 25, 2.6, 112, 1]
+  ]
+];
+
+const fragmentLayer = document.querySelector(".fragments");
+const pencilLine = document.querySelector(".paper-edge use");
+const fragmentGroups = motifs.map((items, chapter) => {
+  const group = document.createElement("div");
+  group.className = "fragment-group";
+  group.dataset.scene = chapters[chapter].id;
+  group.style.left = `${chapter * 100}vw`;
+  items.forEach(([shape, x, y, size, angle, speed], i) => {
+    const piece = document.createElement("div");
+    piece.className = `fragment fragment--${shape}`;
+    piece.style.setProperty("--x", x + "%");
+    piece.style.setProperty("--y", y + "%");
+    piece.style.setProperty("--size", size);
+    piece.style.setProperty("--angle", angle + "deg");
+    piece.style.setProperty("--speed", speed);
+    piece.style.setProperty("--period", (7 + (chapter + i * 3) % 5) + "s");
+    piece.style.setProperty("--phase", (-i * 2.3 - chapter) + "s");
+    const sprite = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const use = document.createElementNS(sprite.namespaceURI, "use");
+    use.setAttribute("href", "#" + shape);
+    sprite.append(use);
+    piece.append(sprite);
+    group.append(piece);
+  });
+  fragmentLayer.append(group);
+  return group;
+});
+
 let target = canvas.scrollLeft;
 let position = target;
 let animationFrame = 0;
@@ -24,6 +84,7 @@ function updateProgress() {
   const progress = maxScroll() ? canvas.scrollLeft / maxScroll() : 0;
   const chapterPosition = progress * (chapters.length - 1);
   const nextChapter = Math.round(chapterPosition);
+  pencilLine.style.strokeDashoffset = 80 * (1 - progress);
   if (!reducedMotion.matches) {
     // Keep every composition at its original position when its chapter is centred.
     const depth = Math.min(canvas.clientWidth * .075, 115);
@@ -31,6 +92,13 @@ function updateProgress() {
       const offset = Math.max(-1, Math.min(1, chapterPosition - index)) * depth;
       image.style.setProperty("--depth", `${offset.toFixed(2)}px`);
       foreground[index]?.style.setProperty("--foreground", `${(-offset * .28).toFixed(2)}px`);
+      const group = fragmentGroups[index];
+      const distance = chapterPosition - index;
+      group.hidden = Math.abs(distance) > 1.4;
+      if (!group.hidden) {
+        group.style.setProperty("--travel", `${(-distance * canvas.clientWidth * .19).toFixed(2)}px`);
+        group.style.setProperty("--turn", `${(distance * 43).toFixed(2)}deg`);
+      }
     });
   }
   timeline.style.setProperty("--journey", `${progress * 80}%`);
@@ -167,6 +235,7 @@ window.addEventListener("hashchange", () => openChapter(chapterFor(location.hash
 window.addEventListener("resize", () => openChapter(chapters[Math.max(0, activeChapter)], true));
 reducedMotion.addEventListener("change", () => {
   stopAnimation();
+  fragmentGroups.forEach(group => { group.hidden = false; });
   updateProgress();
 });
 openChapter(chapterFor(location.hash) ?? chapters[0], true);

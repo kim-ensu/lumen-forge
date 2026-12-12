@@ -8,8 +8,8 @@
   <title>Lumen — школа цифрового рисунка</title>
   <link rel="icon" href="assets/mark.png">
   <link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=gallery2">
-  <script src="main.js?v=gallery2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=depth1">
+  <script src="main.js?v=depth1" defer></script>
   <script src="study-strokes.js" defer></script>
   <script src="effects.js" defer></script>
 </head>
@@ -36,6 +36,35 @@
         <div class="scene scene--program"><img src="assets/skylines-1920.jpg" width="1920" height="632" loading="lazy" alt=""></div>
         <div class="scene scene--gallery"><img src="assets/irelia-clouds-1440.jpg" width="1440" height="760" decoding="async" loading="lazy" alt=""></div>
         <div class="scene scene--practice"><img src="assets/spear-1440.jpg" width="1440" height="831" loading="lazy" alt=""></div>
+      </div>
+
+      <div class="paper-edge" aria-hidden="true">
+        <svg viewBox="0 0 5000 100" preserveAspectRatio="none" fill="none">
+          <path id="pencil-line" pathLength="100" vector-effect="non-scaling-stroke" d="M-5 72 C340 105 534 -14 806 46 S1120 83 1262 50 C1386 19 1505 12 1635 49 S1870 87 2080 43 S2376 13 2503 59 S2780 90 2970 54 S3230 -4 3424 40 S3680 100 3870 67 S4130 5 4380 56 S4790 83 5010 25"/>
+          <use href="#pencil-line"/>
+        </svg>
+      </div>
+      <div class="fragments" aria-hidden="true">
+        <!-- Paths are in the source illustration's coordinate system. -->
+        <svg width="0" height="0" focusable="false">
+          <defs>
+            <image id="cloud-fabric" href="assets/irelia-clouds-1440.jpg" width="1440" height="760"/>
+            <clipPath id="petal-cut"><path d="M40 671 Q50 676 79 683 Q83 704 68 709 Q48 705 40 671Z"/></clipPath>
+            <clipPath id="bud-cut"><path d="M1326 544 Q1339 544 1352 553 Q1359 558 1359 566 Q1333 578 1326 544Z"/></clipPath>
+            <clipPath id="silk-cut"><path d="M282 575 C347 496 433 459 535 482 Q577 495 619 519 L609 592 C505 526 399 440 282 575Z"/></clipPath>
+            <clipPath id="cord-cut"><path d="M1106 430 Q1107 366 1181 364 C1325 363 1381 492 1475 472 L1457 465 Q1470 442 1516 442 Q1561 414 1588 423 Q1611 413 1623 386 L1620 412 L1634 402 L1622 440 L1583 449 C1587 474 1554 481 1545 463 Q1531 470 1511 491 C1420 548 1352 434 1283 415 Q1157 374 1106 430Z"/></clipPath>
+            <clipPath id="sash-cut"><path d="M291 185 Q325 153 396 191 L424 218 L394 246 Q378 254 310 244 L366 209 Q324 198 291 185Z"/></clipPath>
+            <symbol id="petal" viewBox="39 670 43 41"><use href="#cloud-fabric" clip-path="url(#petal-cut)"/></symbol>
+            <symbol id="bud" viewBox="1324 542 37 31"><use href="#cloud-fabric" clip-path="url(#bud-cut)"/></symbol>
+            <symbol id="silk" viewBox="277 465 345 133"><use href="#cloud-fabric" clip-path="url(#silk-cut)"/></symbol>
+            <symbol id="cord" viewBox="1103 358 535 154">
+              <image href="assets/skylines-detail-west-560.jpg" width="1861" height="888" clip-path="url(#cord-cut)"/>
+            </symbol>
+            <symbol id="sash" viewBox="288 166 138 88">
+              <image href="assets/spear-1440.jpg" width="1440" height="831" clip-path="url(#sash-cut)"/>
+            </symbol>
+          </defs>
+        </svg>
       </div>
 
       <section class="chapter hero" id="school" aria-labelledby="school-title">
