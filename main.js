@@ -316,18 +316,18 @@ const programObserver = new IntersectionObserver(([entry]) => {
 programObserver.observe(document.querySelector(".program"));
 
 const artworks = [
-  { file: "batibat.jpg", title: "Batibat", author: "John Patrick Ganas", alt: "Фигура с ветвями, напоминающими руки, на фиолетовом фоне" },
-  { file: "woodland-knight.jpg", title: "Рыцарь в лесу", author: "Haiyang", alt: "Закованный в доспехи рыцарь в тёмной лесной чаще" },
-  { file: "tying-hair.jpg", title: "Tying Hair", author: "Kan Liu", alt: "Девушка завязывает волосы, сидя на летательной машине" },
-  { file: "mythmaker.jpg", title: "Mythmaker Irelia", author: "Bo Chen", alt: "Героиня в окружении красных лент на светлом фоне" },
-  { file: "irelia-clouds.jpg", title: "Irelia · Облака", author: "Bo Chen", alt: "Девушка с развевающимися волосами среди облаков и лепестков" },
-  { file: "irelia-night.jpg", title: "Irelia · Ночной город", author: "Bo Chen", alt: "Героиня с голубым источником света на фоне ночного города" },
-  { file: "ashiya.webp", title: "Ashiya", author: "Shy", alt: "Цифровая иллюстрация Ashiya" },
-  { file: "spear.jpg", title: "Воин с копьём", author: "Z.W. Gu", alt: "Воин с длинным копьём на ветру" },
-  { file: "skylines.jpg", title: "Воздушный город", author: "Kan Liu", alt: "Широкая сцена с кораблём, парящим среди крыш" },
-  { file: "skylines-detail-east.jpg", title: "Воздушный город · корабль", author: "Kan Liu", alt: "Фрагмент панорамы с корпусом парящего корабля" },
-  { file: "skylines-detail-west.jpg", title: "Воздушный город · небо", author: "Kan Liu", alt: "Фрагмент панорамы с небом, облаками и красными лентами" },
-  { file: "dawnbringer.jpg", title: "Dawnbringer Irelia", author: "Bo Chen", alt: "Героиня в тёмных доспехах в окружении сияющих клинков" }
+  { file: "batibat.jpg", title: "Batibat", author: "John Patrick Ganas", style: "Тёмное фэнтези", note: "Руки и ветви сплетаются в крону вокруг героини.", tint: "#713276", alt: "Фигура с ветвями, напоминающими руки, на фиолетовом фоне" },
+  { file: "woodland-knight.jpg", title: "Рыцарь в лесу", author: "Haiyang", style: "Фэнтези", note: "Рыцарь почти сливается с лесом. Его выдаёт блеск лат.", tint: "#256154", alt: "Закованный в доспехи рыцарь в тёмной лесной чаще" },
+  { file: "tying-hair.jpg", title: "Tying Hair", author: "Kan Liu", style: "Научная фантастика", note: "Пауза перед полётом высоко над городом.", tint: "#22538c", alt: "Девушка завязывает волосы, сидя на летательной машине" },
+  { file: "mythmaker.jpg", title: "Mythmaker Irelia", author: "Bo Chen", style: "Фэнтези", note: "Красные ленты закручивают композицию вокруг героини.", tint: "#a21d42", alt: "Героиня в окружении красных лент на светлом фоне" },
+  { file: "irelia-clouds.jpg", title: "Irelia · Облака", author: "Bo Chen", style: "Фэнтези", note: "Лепестки повторяют изгибы прядей на ветру.", tint: "#734580", alt: "Девушка с развевающимися волосами среди облаков и лепестков" },
+  { file: "irelia-night.jpg", title: "Irelia · Ночной город", author: "Bo Chen", style: "Игровая иллюстрация", note: "Холодный свет отделяет героиню от ночного города.", tint: "#224e84", alt: "Героиня с голубым источником света на фоне ночного города" },
+  { file: "ashiya.webp", title: "Ashiya", author: "Shy", style: "Тёмное фэнтези", note: "Золотые змеи замыкают кольцо света вокруг героини.", tint: "#aa461b", alt: "Воительница в окружении огненных змей и демонов" },
+  { file: "spear.jpg", title: "Воин с копьём", author: "Z.W. Gu", style: "Цифровая живопись", note: "Наклон копья повторяет направление дождя.", tint: "#8e4727", alt: "Воин с длинным копьём на ветру" },
+  { file: "skylines.jpg", title: "Воздушный город", author: "Kan Liu", style: "Концепт-арт", note: "Крошечные крыши подчёркивают масштаб корабля.", tint: "#185471", alt: "Широкая сцена с кораблём, парящим среди крыш" },
+  { file: "skylines-detail-east.jpg", title: "Воздушный город · корабль", author: "Kan Liu", style: "Дизайн окружения", note: "Крупный план открывает устройство корпуса.", tint: "#2b5b79", alt: "Фрагмент панорамы с корпусом парящего корабля" },
+  { file: "skylines-detail-west.jpg", title: "Воздушный город · небо", author: "Kan Liu", style: "Пейзаж", note: "Красные ленты ведут взгляд через облака.", tint: "#366487", alt: "Фрагмент панорамы с небом, облаками и красными лентами" },
+  { file: "dawnbringer.jpg", title: "Dawnbringer Irelia", author: "Bo Chen", style: "Игровая иллюстрация", note: "Сияние клинков очерчивает тёмную броню.", tint: "#43388b", alt: "Героиня в тёмных доспехах в окружении сияющих клинков" }
 ];
 
 const lightbox = document.querySelector("#lightbox");
@@ -366,7 +366,17 @@ function showPreview(page) {
     if (!art) return;
     tile.dataset.zoom = first + i;
     tile.setAttribute("aria-label", `Открыть «${art.title}», ${art.author}`);
-    tile.querySelector("span").textContent = art.author;
+    tile.style.setProperty("--tint", art.tint);
+    const caption = tile.querySelector("span");
+    caption.className = "art-caption";
+    caption.replaceChildren();
+    for (const [tag, text] of [["small", art.style], ["strong", art.author], ["em", art.note]]) {
+      const line = document.createElement(tag);
+      line.textContent = text;
+      caption.append(line);
+    }
+    caption.id = "art-note-" + i;
+    tile.setAttribute("aria-describedby", caption.id);
     const image = tile.querySelector("img");
     const file = thumbnail(art);
     if (image.getAttribute("src") === file) return;
@@ -416,6 +426,7 @@ function showArtwork(index) {
   lightboxImage.alt = artwork.alt;
   lightboxName.textContent = artwork.title;
   lightboxAuthor.textContent = artwork.author;
+  document.querySelector("#lightbox-note").textContent = artwork.style + " · " + artwork.note;
   artPosition.textContent = `${artworkIndex + 1} / ${artworks.length}`;
 }
 
@@ -455,6 +466,69 @@ document.querySelector("#exercise-open").addEventListener("click", () => {
   stopAnimation();
   exercise.showModal();
 });
+
+// Fictional programme and hosts for the Lumen demo.
+const eventDetails = [
+  ["19:00", "90 минут", "Мира Ветрова", "Построим портрет из трёх тональных пятен. Разберём, как край зонта направляет взгляд к лицу и почему на мокром асфальте полезно оставить резкие блики."],
+  ["18:30", "60 минут", "Лев Мирин", "Начнём с тёмного силуэта на фоне города. Зажжём фонарь и проследим, как тёплый свет ложится на руки, ткань и металл."],
+  ["20:00", "45 минут", "Ника Таль", "Нарисуем одного героя в трёх палитрах. На каждый вариант дадим себе 12 минут, а в конце сравним, как меняется настроение портрета."]
+];
+const eventDialog = document.querySelector(".event-detail");
+document.querySelectorAll(".event").forEach((card, index) => {
+  card.addEventListener("click", () => {
+    stopAnimation();
+    const [time, duration, host, description] = eventDetails[index];
+    eventDialog.querySelector("img").src = card.querySelector("img").src;
+    eventDialog.querySelector("h2").textContent = card.querySelector("strong").textContent;
+    const date = card.querySelector("small").textContent.trim().split(" ")[0];
+    eventDialog.querySelector(".event-when").textContent = date + " января 2027 · " + time + " МСК · " + duration;
+    eventDialog.querySelector(".event-description").textContent = description;
+    eventDialog.querySelector(".event-host").textContent = "Ведёт " + host + " · Онлайн";
+    eventDialog.showModal();
+  });
+});
+
+const socialHint = document.querySelector(".social-hint");
+let hintTimeout;
+document.querySelectorAll(".socials button").forEach(button => {
+  function showHint(demo) {
+    clearTimeout(hintTimeout);
+    socialHint.textContent = button.getAttribute("aria-label") + (demo ? " · демо" : "");
+    socialHint.classList.add("shown");
+    if (demo) hintTimeout = setTimeout(() => socialHint.classList.remove("shown"), 2100);
+  }
+  button.addEventListener("pointerenter", () => showHint(false));
+  button.addEventListener("focus", () => showHint(false));
+  button.addEventListener("click", () => showHint(true));
+  for (const name of ["pointerleave", "blur"]) {
+    button.addEventListener(name, () => socialHint.classList.remove("shown"));
+  }
+});
+
+const finale = document.querySelector(".practice");
+const counters = [...finale.querySelectorAll("dd")].map(dd => ({
+  node: dd.firstChild, end: Number(dd.firstChild.nodeValue)
+}));
+let countFrame;
+function countUp() {
+  cancelAnimationFrame(countFrame);
+  const start = performance.now();
+  function tick(now) {
+    const t = reducedMotion.matches ? 1 : Math.max(0, Math.min(1, (now - start) / 1550));
+    for (const {node, end} of counters) node.nodeValue = Math.round(end * (1 - (1 - t) ** 3));
+    if (t < 1) countFrame = requestAnimationFrame(tick);
+  }
+  tick(start);
+}
+new IntersectionObserver(([entry]) => {
+  if (entry.intersectionRatio >= .53 && !finale.classList.contains("on-stage")) {
+    finale.classList.add("on-stage");
+    countUp();
+  } else if (entry.intersectionRatio < .08) {
+    finale.classList.remove("on-stage");
+    cancelAnimationFrame(countFrame);
+  }
+}, { root: canvas, threshold: [.08, .53] }).observe(finale);
 
 for (const dialog of document.querySelectorAll("dialog")) {
   dialog.addEventListener("close", () => scheduleModule());

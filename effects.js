@@ -62,25 +62,35 @@
     }
   }
 
-  if (!reducedMotion.matches) {
-    const titleThreshold = .62;
-    const titles = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.intersectionRatio < titleThreshold) continue;
-        const chapter = entry.target.closest(".chapter");
-        chapter.classList.remove("title-waiting");
-        chapter.classList.add("title-entered");
-        titles.unobserve(entry.target);
-      }
-    }, { root: viewport, threshold: titleThreshold });
-
-    for (const chapter of document.querySelectorAll(".chapter")) {
-      const title = chapter.querySelector("h1, h2");
-      prepareTitle(title);
-      chapter.classList.add("title-waiting");
-      titles.observe(title);
+  // The cover and direct links keep the timed ink reveal on first load.
+  // Subsequent fills follow the canvas in both directions, including touch drags.
+  const headings = [...viewport.querySelectorAll(".chapter")].map((chapter, i) => {
+    const title = chapter.querySelector("h1, h2");
+    prepareTitle(title);
+    if (Math.abs(viewport.scrollLeft / viewport.clientWidth - i) < .02) {
+      chapter.classList.add("title-entered");
+      title.addEventListener("animationend", e => {
+        if (e.target === title.lastElementChild.querySelector(".title-fill")) {
+          chapter.classList.remove("title-entered");
+        }
+      });
     }
+    return { chapter, title, progress: -1 };
+  });
+
+  function scrubInk() {
+    const position = viewport.scrollLeft / viewport.clientWidth;
+    headings.forEach((item, index) => {
+      const progress = Math.max(0, Math.min(1, (position - index + .82) / .77));
+      if (item.progress === progress) return;
+      if (item.progress !== -1) item.chapter.classList.remove("title-entered");
+      item.progress = progress;
+      item.title.style.setProperty("--ink-progress", progress.toFixed(4));
+    });
   }
+  scrubInk();
+  viewport.addEventListener("scroll", scrubInk, { passive: true });
+  window.addEventListener("resize", scrubInk);
 
   const skinOutline = [
     `M492 471 C511 437 531 411 567 384 C609 356 627 352 641 328
