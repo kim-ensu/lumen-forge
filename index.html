@@ -8,8 +8,14 @@
   <title>Lumen — школа цифрового рисунка</title>
   <link rel="icon" href="assets/mark.png">
   <link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=ink5">
-  <script src="main.js?v=ink5" defer></script>
+  <script>
+    try {
+      const saved = localStorage.getItem("lumen.accent");
+      if (/^#[0-9a-f]{6}$/i.test(saved)) document.documentElement.style.setProperty("--accent", saved);
+    } catch { /* Private browsing can disable storage. */ }
+  </script>
+  <link rel="stylesheet" href="styles.css?v=palette1">
+  <script src="main.js?v=palette1" defer></script>
   <script src="petals.js?v=fall3" defer></script>
   <script src="study-strokes.js" defer></script>
   <script src="effects.js?v=ink5" defer></script>
@@ -26,7 +32,32 @@
       <a href="#program">Программа</a>
       <a href="#gallery">Галерея</a>
     </nav>
-    <a class="header-cta" href="#practice">Попробовать</a>
+    <div class="header-actions">
+      <details class="palette">
+        <summary aria-label="Цвет сайта" title="Цвет сайта">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M12 2.4a9.6 9.6 0 1 0 0 19.2c2 0 2.7-1.6 1.8-3.1-1.3-2.2.1-3.8 2.1-3.8h1.7c2.6 0 4.1-1.9 4.1-4.3 0-4.3-4.2-8-9.7-8Z"/>
+            <g fill="currentColor" stroke="none"><circle cx="6.8" cy="13.6" r="1.35"/><circle cx="8" cy="8.6" r="1.35"/><circle cx="12.6" cy="6.8" r="1.35"/><circle cx="17.1" cy="9.3" r="1.35"/></g>
+          </svg>
+        </summary>
+        <div class="palette-panel">
+          <div class="palette-head"><strong>Цвет сайта</strong><button type="button" class="palette-reset">Сбросить</button></div>
+          <div class="swatches" role="group" aria-label="Готовые цвета">
+            <button type="button" aria-label="Пурпурный" title="Пурпурный" value="#e1a1ff"></button>
+            <button type="button" aria-label="Синий" title="Синий" value="#87a9ff"></button>
+            <button type="button" aria-label="Голубой" title="Голубой" value="#6de1ff"></button>
+            <button type="button" aria-label="Мятный" title="Мятный" value="#68efc1"></button>
+            <button type="button" aria-label="Лаймовый" title="Лаймовый" value="#e3fa82"></button>
+            <button type="button" aria-label="Коралловый" title="Коралловый" value="#ff998c"></button>
+          </div>
+          <label class="custom-accent">
+            <input id="custom-accent" type="color" aria-label="Свой цвет">
+            <span>Свой цвет</span><output for="custom-accent"></output>
+          </label>
+        </div>
+      </details>
+      <a class="header-cta" href="#practice">Попробовать</a>
+    </div>
   </header>
 
   <main class="viewport" id="canvas" tabindex="0" aria-label="Горизонтальный холст Lumen">
@@ -166,8 +197,8 @@
         <aside class="events" aria-labelledby="events-title">
           <h3 id="events-title">Афиша <span>Январь 2027</span></h3>
           <button class="event" type="button" aria-haspopup="dialog">
-            <img src="rain.jpg" alt="" loading="lazy">
-            <span><small>14 янв <i></i> Мастер-класс</small><strong>Портрет под дождём</strong></span>
+            <img src="moon.jpg" alt="" loading="lazy">
+            <span><small>14 янв <i></i> Мастер-класс</small><strong>Сила ракурса</strong></span>
           </button>
           <button class="event" type="button" aria-haspopup="dialog">
             <img src="lantern.jpg" alt="" loading="lazy">

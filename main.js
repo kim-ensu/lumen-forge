@@ -10,6 +10,61 @@ const timelineLinks = Array.from(timeline.querySelectorAll("a"));
 const chapterNumber = document.querySelector("#current-chapter");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+function setupPalette() {
+  const root = document.documentElement;
+  const panel = document.querySelector(".palette");
+  const swatches = panel.querySelectorAll(".swatches button");
+  const custom = panel.querySelector("#custom-accent");
+  const output = panel.querySelector("output");
+
+  // Keep the text and button fills legible on dark illustrations.
+  function readable(hex) {
+    const rgb = hex.slice(1).match(/../g).map(pair => parseInt(pair, 16));
+    const brightness = rgb[0] * .213 + rgb[1] * .715 + rgb[2] * .072;
+    if (brightness >= 158) return hex;
+    const mix = (158 - brightness) / (255 - brightness);
+    return "#" + rgb.map(c => Math.round(c + (255 - c) * mix).toString(16).padStart(2, "0")).join("");
+  }
+
+  function setAccent(hex, save = true) {
+    const color = readable(hex);
+    root.style.setProperty("--accent", color);
+    output.value = color.toUpperCase();
+    for (const button of swatches) {
+      button.setAttribute("aria-pressed", String(button.value === color));
+    }
+    if (save) {
+      try { localStorage.setItem("lumen.accent", color); } catch { /* Session only. */ }
+    }
+  }
+
+  function choose(hex) {
+    custom.value = hex;
+    setAccent(hex);
+  }
+  for (const button of swatches) {
+    button.style.setProperty("--swatch", button.value);
+    button.addEventListener("click", () => choose(button.value));
+  }
+  const initial = root.style.getPropertyValue("--accent") || swatches[0].value;
+  custom.value = initial;
+  setAccent(initial, false);
+  custom.addEventListener("input", () => setAccent(custom.value));
+  custom.addEventListener("change", () => { custom.value = output.value.toLowerCase(); });
+  panel.querySelector(".palette-reset").addEventListener("click", () => choose(swatches[0].value));
+  for (const event of ["pointerdown", "focusin"]) {
+    document.addEventListener(event, e => {
+      if (panel.open && !panel.contains(e.target)) panel.open = false;
+    });
+  }
+  panel.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || !panel.open) return;
+    panel.open = false;
+    panel.querySelector("summary").focus();
+  });
+}
+setupPalette();
+
 let target = canvas.scrollLeft;
 let position = target;
 let animationFrame = 0;
@@ -469,7 +524,7 @@ document.querySelector("#exercise-open").addEventListener("click", () => {
 
 // Fictional programme and hosts for the Lumen demo.
 const eventDetails = [
-  ["19:00", "90 минут", "Мира Ветрова", "Построим портрет из трёх тональных пятен. Разберём, как край зонта направляет взгляд к лицу и почему на мокром асфальте полезно оставить резкие блики."],
+  ["19:00", "90 минут", "Мира Ветрова", "Нарисуем героиню с нижней точки и вынесем руки зрителя на передний план. Разберём, как меняются пропорции в перспективе и как силуэт на фоне луны направляет взгляд к лицу."],
   ["18:30", "60 минут", "Лев Мирин", "Начнём с тёмного силуэта на фоне города. Зажжём фонарь и проследим, как тёплый свет ложится на руки, ткань и металл."],
   ["20:00", "45 минут", "Ника Таль", "Нарисуем одного героя в трёх палитрах. На каждый вариант дадим себе 12 минут, а в конце сравним, как меняется настроение портрета."]
 ];
