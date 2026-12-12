@@ -10,8 +10,6 @@ const timelineLinks = Array.from(timeline.querySelectorAll("a"));
 const chapterNumber = document.querySelector("#current-chapter");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-const pencilLine = document.querySelector(".paper-edge use");
-
 let target = canvas.scrollLeft;
 let position = target;
 let animationFrame = 0;
@@ -26,7 +24,6 @@ function updateProgress() {
   const progress = maxScroll() ? canvas.scrollLeft / maxScroll() : 0;
   const chapterPosition = progress * (chapters.length - 1);
   const nextChapter = Math.round(chapterPosition);
-  pencilLine.style.strokeDashoffset = 80 * (1 - progress);
   if (!reducedMotion.matches) {
     // Keep every composition at its original position when its chapter is centred.
     const depth = Math.min(canvas.clientWidth * .075, 115);

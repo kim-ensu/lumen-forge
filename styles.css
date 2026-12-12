@@ -399,27 +399,11 @@ cite, em { font-style: normal; }
     radial-gradient(circle, rgba(255,255,255,.18) .48px, transparent .65px) 0 0 / 4px 4px;
 }
 
-.paper-edge, .fragments {
+.fragments {
   position: absolute;
   inset: var(--top) 0 var(--bottom);
   overflow: hidden;
   pointer-events: none;
-}
-
-.paper-edge svg {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  height: min(9vh, 105px);
-  stroke: #eef4fa33;
-}
-.paper-edge use {
-  stroke: var(--accent);
-  stroke-dasharray: 100;
-  opacity: .46;
-}
-
-.fragments {
   z-index: 1;
   mask-image: linear-gradient(transparent, black 5% 95%, transparent);
 }
@@ -1136,7 +1120,6 @@ dialog::backdrop { background: #0c0d13d9; backdrop-filter: blur(9px); }
 }
 
 @media (max-width: 760px) {
-  .paper-edge svg { height: 4vh; }
   :root { --top: 62px; --bottom: 53px; --gutter: clamp(18px, 5.4vw, 36px); }
   .site-header { grid-template-columns: 1fr auto; }
   .chapter-nav { display: none; }
@@ -1291,7 +1274,6 @@ dialog::backdrop { background: #0c0d13d9; backdrop-filter: blur(9px); }
 
 @media (prefers-reduced-motion: reduce) {
   .fragments canvas { will-change: auto; }
-  .paper-edge use { stroke-dasharray: none; }
   *, *::before, *::after {
     animation-duration: .001ms !important;
     animation-delay: 0s !important;
