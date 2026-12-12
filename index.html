@@ -8,8 +8,9 @@
   <title>Lumen — школа цифрового рисунка</title>
   <link rel="icon" href="assets/mark.png">
   <link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=petals2">
-  <script src="main.js?v=petals2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=fall3">
+  <script src="main.js?v=fall3" defer></script>
+  <script src="petals.js?v=fall3" defer></script>
   <script src="study-strokes.js" defer></script>
   <script src="effects.js" defer></script>
 </head>
@@ -44,39 +45,7 @@
           <use href="#pencil-line"/>
         </svg>
       </div>
-      <div class="fragments" aria-hidden="true">
-        <svg width="0" height="0" focusable="false">
-          <defs>
-            <linearGradient id="petal-blush" x1="25%" y1="0%" x2="65%" y2="100%">
-              <stop stop-color="#ffe2ed"/>
-              <stop offset=".27" stop-color="#f8a7c3"/>
-              <stop offset=".66" stop-color="#cf537b"/>
-              <stop offset="1" stop-color="#772453"/>
-            </linearGradient>
-            <linearGradient id="petal-fold" x1="95%" y1="0%" x2="5%" y2="75%">
-              <stop stop-color="#fff3f4"/>
-              <stop offset=".45" stop-color="#ffb5be"/>
-              <stop offset="1" stop-color="#df5b83" stop-opacity=".2"/>
-            </linearGradient>
-            <symbol id="blossom" viewBox="0 0 100 100">
-              <path fill="url(#petal-blush)" d="M47 95C41 72 8 64 10 32C11 13 29 1 43 9L51 19Q54 8 65 6C83 3 96 24 88 47C80 69 60 79 47 95Z"/>
-              <path fill="url(#petal-fold)" d="M47 95C61 63 77 48 73 23Q71 13 65 6C85 3 96 25 88 47C80 69 60 79 47 95Z"/>
-              <path fill="none" stroke="#fff3f3" stroke-opacity=".4" stroke-width="1.6" d="M48 88Q39 57 51 20M45 77Q35 53 24 44"/>
-            </symbol>
-            <symbol id="curled" viewBox="0 0 100 100">
-              <path fill="url(#petal-blush)" d="M14 89C24 68 7 39 30 18Q44 5 62 12L67 20Q80 13 89 26C96 58 65 83 14 89Z"/>
-              <path fill="#8f3059" opacity=".48" d="M14 89Q41 77 59 32Q70 30 88 26Q60 78 14 89Z"/>
-              <path fill="url(#petal-fold)" d="M14 89C62 77 60 31 89 26C96 58 65 83 14 89Z"/>
-              <path fill="none" stroke="#fff6ef" stroke-opacity=".5" stroke-width="2" d="M39 78C61 61 66 31 89 26"/>
-            </symbol>
-            <symbol id="slender" viewBox="0 0 100 100">
-              <path fill="url(#petal-blush)" d="M6 74C23 56 26 19 68 18Q89 18 95 36C88 64 43 60 6 74Z"/>
-              <path fill="url(#petal-fold)" d="M6 74C38 53 72 55 95 36C89 62 47 63 6 74Z"/>
-              <path fill="#fff5ec" opacity=".55" d="M10 71Q25 51 33 37Q29 53 10 71Z"/>
-            </symbol>
-          </defs>
-        </svg>
-      </div>
+      <div class="fragments" aria-hidden="true"></div>
 
       <section class="chapter hero" id="school" aria-labelledby="school-title">
         <div class="hero-copy">
