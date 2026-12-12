@@ -8,8 +8,8 @@
   <title>Lumen — школа цифрового рисунка</title>
   <link rel="icon" href="assets/mark.png">
   <link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
-  <script src="main.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=gallery2">
+  <script src="main.js?v=gallery2" defer></script>
   <script src="study-strokes.js" defer></script>
   <script src="effects.js" defer></script>
 </head>
@@ -31,11 +31,11 @@
   <main class="viewport" id="canvas" tabindex="0" aria-label="Горизонтальный холст Lumen">
     <div class="track">
       <div class="backdrop" aria-hidden="true">
-        <div class="scene scene--hero"><img src="assets/dawnbringer.jpg" width="3840" height="2304" fetchpriority="high" alt=""></div>
-        <div class="scene scene--studio"><img src="assets/irelia-night.jpg" width="3000" height="1620" decoding="async" alt=""></div>
-        <div class="scene scene--program"><img src="assets/skylines.jpg" width="3840" height="1263" alt=""></div>
-        <div class="scene scene--gallery"><img src="assets/irelia-clouds.jpg" width="3000" height="1583" decoding="async" loading="lazy" alt=""></div>
-        <div class="scene scene--practice"><img src="assets/spear.jpg" width="1920" height="1108" alt=""></div>
+        <div class="scene scene--hero"><img src="assets/dawnbringer-2240.jpg" srcset="assets/dawnbringer-1120.jpg 1120w, assets/dawnbringer-2240.jpg 2240w" sizes="(max-width: 760px) 115vh, 101vw" width="2240" height="1344" fetchpriority="high" alt=""></div>
+        <div class="scene scene--studio"><img src="assets/irelia-night-1440.jpg" width="1440" height="778" decoding="async" alt=""></div>
+        <div class="scene scene--program"><img src="assets/skylines-1920.jpg" width="1920" height="632" loading="lazy" alt=""></div>
+        <div class="scene scene--gallery"><img src="assets/irelia-clouds-1440.jpg" width="1440" height="760" decoding="async" loading="lazy" alt=""></div>
+        <div class="scene scene--practice"><img src="assets/spear-1440.jpg" width="1440" height="831" loading="lazy" alt=""></div>
       </div>
 
       <section class="chapter hero" id="school" aria-labelledby="school-title">
@@ -65,8 +65,8 @@
         </div>
         <figure class="study" data-stage="color">
           <div class="study-art">
-            <img class="study-sketch" src="assets/character-sketch.jpg" width="944" height="1146" alt="Линейный эскиз персонажа" aria-hidden="true">
-            <img class="study-color" src="assets/character-color.jpg" width="1217" height="1680" alt="Цветная иллюстрация персонажа на фоне голубого неба">
+            <img class="study-sketch" src="assets/character-sketch.jpg" loading="lazy" width="944" height="1146" alt="Линейный эскиз персонажа" aria-hidden="true">
+            <img class="study-color" src="assets/character-color.jpg" loading="lazy" width="1217" height="1680" alt="Цветная иллюстрация персонажа на фоне голубого неба">
             <canvas class="study-paint" aria-hidden="true" hidden></canvas>
             <span class="study-phase" role="status" hidden></span>
           </div>
@@ -84,11 +84,12 @@
             <button type="button" class="module" data-module="character" aria-pressed="false"><span>03</span> Персонаж</button>
             <button type="button" class="module" data-module="world" aria-pressed="false"><span>04</span> Мир и композиция</button>
           </div>
+          <button type="button" class="text-button course-open" aria-haspopup="dialog" aria-controls="course">Что я нарисую на курсе? <span aria-hidden="true">↗</span></button>
         </div>
         <figure class="module-art">
           <div class="module-image" id="program-artwork">
             <div class="module-layer is-current" data-module-image="foundation">
-              <img src="assets/foundation-sketch.jpg" width="958" height="1136" alt="Линейный эскиз персонажа в профиль">
+              <img src="assets/foundation-sketch.jpg" loading="lazy" width="958" height="1136" alt="Линейный эскиз персонажа в профиль">
             </div>
           </div>
           <figcaption>
@@ -106,25 +107,35 @@
           <p class="eyebrow"><span aria-hidden="true"></span> Галерея</p>
           <h2 id="gallery-title">Взгляд<br><em>художника.</em></h2>
           <p class="section-lead">Рассмотри, как авторы работают с&nbsp;движением, тоном и деталями.</p>
-          <button type="button" class="outline-button" data-zoom="0">Открыть галерею</button>
+          <button type="button" class="outline-button gallery-open" data-zoom="0" aria-haspopup="dialog">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 1h5.5v5.5H1zM9.5 1H15v5.5H9.5zM1 9.5h5.5V15H1zM9.5 9.5H15V15H9.5z"/></svg>
+            <span>Открыть все 12 работ</span>
+          </button>
         </div>
-        <div class="gallery-art">
-          <button type="button" class="artwork artwork--batibat" data-zoom="0" aria-label="Открыть Batibat, John Patrick Ganas">
-            <img src="assets/batibat.jpg" width="1500" height="2250" loading="lazy" alt="">
-            <span>John Patrick Ganas</span>
-          </button>
-          <button type="button" class="artwork artwork--knight" data-zoom="1" aria-label="Открыть иллюстрацию Haiyang">
-            <img src="assets/woodland-knight.jpg" width="1920" height="3003" loading="lazy" alt="">
-            <span>Haiyang</span>
-          </button>
-          <button type="button" class="artwork artwork--air" data-zoom="2" aria-label="Открыть Tying Hair, Kan Liu">
-            <img src="assets/tying-hair.jpg" width="1428" height="2266" loading="lazy" alt="">
-            <span>Kan Liu</span>
-          </button>
-          <button type="button" class="artwork artwork--myth" data-zoom="3" aria-label="Открыть Mythmaker Irelia, Bo Chen">
-            <img src="assets/mythmaker.jpg" width="1920" height="1133" loading="lazy" alt="">
-            <span>Bo Chen</span>
-          </button>
+        <div class="gallery-preview" role="group" aria-label="Подборка работ">
+          <div class="gallery-art" id="gallery-art">
+            <button type="button" class="artwork artwork--batibat" data-zoom="0" aria-label="Открыть Batibat, John Patrick Ganas">
+              <img src="assets/batibat-560.jpg" width="560" height="840" loading="lazy" alt="">
+              <span>John Patrick Ganas</span>
+            </button>
+            <button type="button" class="artwork artwork--knight" data-zoom="1" aria-label="Открыть иллюстрацию Haiyang">
+              <img src="assets/woodland-knight-560.jpg" width="560" height="876" loading="lazy" alt="">
+              <span>Haiyang</span>
+            </button>
+            <button type="button" class="artwork artwork--air" data-zoom="2" aria-label="Открыть Tying Hair, Kan Liu">
+              <img src="assets/tying-hair-560.jpg" width="560" height="889" loading="lazy" alt="">
+              <span>Kan Liu</span>
+            </button>
+            <button type="button" class="artwork artwork--myth" data-zoom="3" aria-label="Открыть Mythmaker Irelia, Bo Chen">
+              <img src="assets/mythmaker-560.jpg" width="560" height="330" loading="lazy" alt="">
+              <span>Bo Chen</span>
+            </button>
+          </div>
+          <div class="gallery-controls">
+            <button type="button" aria-controls="gallery-art" aria-label="Предыдущие работы" id="preview-prev"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg></button>
+            <span id="preview-range" role="status" aria-atomic="true">1–4 из 12</span>
+            <button type="button" aria-controls="gallery-art" aria-label="Следующие работы" id="preview-next"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+          </div>
         </div>
       </section>
 
@@ -179,6 +190,27 @@
         <span id="art-position"></span>
         <button type="button" class="text-button" id="art-next">Дальше</button>
       </footer>
+    </div>
+  </dialog>
+
+  <dialog class="course" id="course" aria-labelledby="course-title">
+    <div class="dialog-shell">
+      <header class="dialog-header">
+        <p class="eyebrow"><span aria-hidden="true"></span> Программа</p>
+        <button type="button" class="text-button" data-close>Закрыть</button>
+      </header>
+      <h2 id="course-title">Один герой. <em>Своя сцена.</em></h2>
+      <p>Если ты только осваиваешь цифровой рисунок, начни с силуэта. Если уже рисуешь персонажей, попробуй рассказать историю героя через свет и окружение.</p>
+      <h3>Что останется после каждого этапа</h3>
+      <ol>
+        <li>Лист набросков с разными позами героя.</li>
+        <li>Цветовые этюды одной сцены при разном освещении.</li>
+        <li>Рисунок персонажа с костюмом и характерными деталями.</li>
+        <li>Итоговая иллюстрация с героем и окружением.</li>
+      </ol>
+      <h3>Что понадобится для первой практики</h3>
+      <p>Подойдёт любой редактор с кистью и слоями, например Krita, Procreate или Photoshop. Выбери круглую кисть и один яркий цвет для акцента.</p>
+      <button type="button" class="solid-button" id="course-practice">Попробовать за 10 минут</button>
     </div>
   </dialog>
 

@@ -179,19 +179,19 @@ const modules = {
     description: "Собираем сложный объект из простых форм. Рисуем с натуры и проверяем, читается ли силуэт с первого взгляда."
   },
   light: {
-    image: "dawnbringer.jpg",
+    image: "dawnbringer-1120.jpg",
     alt: "Контрастный свет на доспехах героини",
     author: "Bo Chen",
     description: "Строим объём светом и тенью. Подбираем палитру и направляем взгляд яркостью и температурой цвета."
   },
   character: {
-    image: "tying-hair.jpg",
+    image: "tying-hair-960.jpg",
     alt: "Девушка завязывает волосы, сидя на летательной машине",
     author: "Kan Liu",
     description: "Ищем позу, костюм и детали, которые рассказывают о герое. Доводим один эскиз до цветной иллюстрации."
   },
   world: {
-    image: "skylines.jpg",
+    image: "skylines-1920.jpg",
     alt: "Панорама города с кораблём над крышами",
     author: "Kan Liu",
     description: "Задаём перспективу, распределяем планы и выбираем главный акцент. Собираем законченную сцену."
@@ -216,6 +216,7 @@ const moduleLayers = moduleButtons.map((button, index) => {
 
   const image = new Image();
   image.decoding = "async";
+  image.loading = "lazy";
   image.src = `assets/${item.image}`;
   image.alt = item.alt;
   layer.append(image);
@@ -231,7 +232,7 @@ let moduleHover = false;
 let autoModules = !reducedMotion.matches;
 
 function canRotateModules() {
-  return autoModules && programVisible && !document.hidden &&
+  return autoModules && programVisible && !document.hidden && !visibleDialog() &&
     !moduleHover && !moduleList.matches(":has(:focus-visible)");
 }
 
@@ -337,6 +338,51 @@ const artPosition = document.querySelector("#art-position");
 let artworkIndex = 0;
 const zoomButton = document.querySelector("#art-zoom");
 const artWindow = document.querySelector(".art-window");
+const preview = document.querySelector("#gallery-art");
+const tiles = Array.from(preview.querySelectorAll(".artwork"));
+const range = document.querySelector("#preview-range");
+const galleryOpen = document.querySelector(".gallery-open");
+const pageCount = Math.ceil(artworks.length / tiles.length);
+let previewPage = 0;
+let previewRequest = 0;
+
+function thumbnail(art) {
+  return "assets/" + art.file.replace(/\.jpg$/, "-560.jpg");
+}
+
+galleryOpen.querySelector("span").textContent = `Открыть все ${artworks.length} работ`;
+
+function showPreview(page) {
+  previewPage = (page + pageCount) % pageCount;
+  const first = previewPage * tiles.length;
+  const group = artworks.slice(first, first + tiles.length);
+  const request = ++previewRequest;
+  preview.dataset.page = previewPage;
+  galleryOpen.dataset.zoom = first;
+  range.textContent = `${first + 1}–${first + group.length} из ${artworks.length}`;
+  tiles.forEach((tile, i) => {
+    const art = group[i];
+    tile.hidden = !art;
+    if (!art) return;
+    tile.dataset.zoom = first + i;
+    tile.setAttribute("aria-label", `Открыть «${art.title}», ${art.author}`);
+    tile.querySelector("span").textContent = art.author;
+    const image = tile.querySelector("img");
+    const file = thumbnail(art);
+    if (image.getAttribute("src") === file) return;
+    image.classList.add("pending");
+    image.src = file;
+    image.decode().catch(() => {
+      if (request === previewRequest) image.src = `assets/${art.file}`;
+    }).finally(() => {
+      if (request === previewRequest) image.classList.remove("pending");
+    });
+  });
+}
+
+showPreview(0);
+document.querySelector("#preview-prev").addEventListener("click", () => showPreview(previewPage - 1));
+document.querySelector("#preview-next").addEventListener("click", () => showPreview(previewPage + 1));
 
 function setZoom(zoomed) {
   zoomButton.classList.toggle("zoomed", zoomed);
@@ -359,7 +405,14 @@ function showArtwork(index) {
   setZoom(false);
   artworkIndex = (index + artworks.length) % artworks.length;
   const artwork = artworks[artworkIndex];
-  lightboxImage.src = `assets/${artwork.file}`;
+  // Keep the small version visible while the full-size file loads.
+  const source = `assets/${artwork.file}`;
+  lightboxImage.src = thumbnail(artwork);
+  const full = new Image();
+  full.src = source;
+  full.decode().then(() => {
+    if (artworks[artworkIndex] === artwork && lightbox.open) lightboxImage.src = source;
+  }).catch(() => { /* Keep the preview if the original is unavailable. */ });
   lightboxImage.alt = artwork.alt;
   lightboxName.textContent = artwork.title;
   lightboxAuthor.textContent = artwork.author;
@@ -376,6 +429,10 @@ for (const button of document.querySelectorAll("[data-zoom]")) {
 
 document.querySelector("#art-back").addEventListener("click", () => showArtwork(artworkIndex - 1));
 document.querySelector("#art-next").addEventListener("click", () => showArtwork(artworkIndex + 1));
+lightbox.addEventListener("close", () => {
+  const page = Math.floor(artworkIndex / tiles.length);
+  if (page !== previewPage) showPreview(page);
+});
 lightbox.addEventListener("keydown", event => {
   if (event.key === "ArrowLeft") showArtwork(artworkIndex - 1);
   else if (event.key === "ArrowRight") showArtwork(artworkIndex + 1);
@@ -384,12 +441,23 @@ lightbox.addEventListener("keydown", event => {
 });
 
 const exercise = document.querySelector("#exercise");
+const course = document.querySelector("#course");
+document.querySelector(".course-open").addEventListener("click", () => {
+  stopAnimation();
+  course.showModal();
+  scheduleModule();
+});
+document.querySelector("#course-practice").addEventListener("click", () => {
+  course.close();
+  exercise.showModal();
+});
 document.querySelector("#exercise-open").addEventListener("click", () => {
   stopAnimation();
   exercise.showModal();
 });
 
 for (const dialog of document.querySelectorAll("dialog")) {
+  dialog.addEventListener("close", () => scheduleModule());
   dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", event => {
     if (event.target === dialog) dialog.close();
