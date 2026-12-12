@@ -26,15 +26,12 @@ function setupPalette() {
     return "#" + rgb.map(c => Math.round(c + (255 - c) * mix).toString(16).padStart(2, "0")).join("");
   }
 
-  function setAccent(hex, save = true) {
+  function setAccent(hex) {
     const color = readable(hex);
     root.style.setProperty("--accent", color);
     output.value = color.toUpperCase();
     for (const button of swatches) {
       button.setAttribute("aria-pressed", String(button.value === color));
-    }
-    if (save) {
-      try { localStorage.setItem("lumen.accent", color); } catch { /* Session only. */ }
     }
   }
 
@@ -46,12 +43,11 @@ function setupPalette() {
     button.style.setProperty("--swatch", button.value);
     button.addEventListener("click", () => choose(button.value));
   }
-  const initial = root.style.getPropertyValue("--accent") || swatches[0].value;
-  custom.value = initial;
-  setAccent(initial, false);
+  const initial = getComputedStyle(root).getPropertyValue("--accent").trim().toLowerCase();
+  choose(initial);
   custom.addEventListener("input", () => setAccent(custom.value));
   custom.addEventListener("change", () => { custom.value = output.value.toLowerCase(); });
-  panel.querySelector(".palette-reset").addEventListener("click", () => choose(swatches[0].value));
+  panel.querySelector(".palette-reset").addEventListener("click", () => choose(initial));
   for (const event of ["pointerdown", "focusin"]) {
     document.addEventListener(event, e => {
       if (panel.open && !panel.contains(e.target)) panel.open = false;

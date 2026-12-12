@@ -8,14 +8,8 @@
   <title>Lumen — школа цифрового рисунка</title>
   <link rel="icon" href="assets/mark.png">
   <link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <script>
-    try {
-      const saved = localStorage.getItem("lumen.accent");
-      if (/^#[0-9a-f]{6}$/i.test(saved)) document.documentElement.style.setProperty("--accent", saved);
-    } catch { /* Private browsing can disable storage. */ }
-  </script>
-  <link rel="stylesheet" href="styles.css?v=palette1">
-  <script src="main.js?v=palette1" defer></script>
+  <link rel="stylesheet" href="styles.css?v=palette2">
+  <script src="main.js?v=palette2" defer></script>
   <script src="petals.js?v=fall3" defer></script>
   <script src="study-strokes.js" defer></script>
   <script src="effects.js?v=ink5" defer></script>
@@ -43,11 +37,11 @@
         <div class="palette-panel">
           <div class="palette-head"><strong>Цвет сайта</strong><button type="button" class="palette-reset">Сбросить</button></div>
           <div class="swatches" role="group" aria-label="Готовые цвета">
+            <button type="button" aria-label="Лаймовый" title="Лаймовый" value="#e3fa82"></button>
             <button type="button" aria-label="Пурпурный" title="Пурпурный" value="#e1a1ff"></button>
             <button type="button" aria-label="Синий" title="Синий" value="#87a9ff"></button>
             <button type="button" aria-label="Голубой" title="Голубой" value="#6de1ff"></button>
             <button type="button" aria-label="Мятный" title="Мятный" value="#68efc1"></button>
-            <button type="button" aria-label="Лаймовый" title="Лаймовый" value="#e3fa82"></button>
             <button type="button" aria-label="Коралловый" title="Коралловый" value="#ff998c"></button>
           </div>
           <label class="custom-accent">

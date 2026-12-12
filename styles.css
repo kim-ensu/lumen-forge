@@ -19,7 +19,7 @@
   --ink: #101116;
   --white: #f3f2ef;
   --muted: #c4c6ce;
-  --accent: #e1a1ff;
+  --accent: #e3fa82;
   --accent-soft: color-mix(in srgb, var(--accent) 60%, transparent);
   --accent-glow: color-mix(in srgb, var(--accent) 20%, transparent);
   --accent-lit: color-mix(in srgb, var(--accent) 58%, white);
