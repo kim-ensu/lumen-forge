@@ -1,8 +1,9 @@
 document.documentElement.classList.remove("no-js");
 
 const canvas = document.querySelector(".viewport");
-const track = document.querySelector(".track");
 const chapters = Array.from(document.querySelectorAll(".chapter"));
+const scenes = Array.from(document.querySelectorAll(".backdrop .scene img"));
+const foreground = chapters.map(chapter => chapter.querySelector(".study, .gallery-art"));
 const timeline = document.querySelector(".timeline");
 const headerLinks = Array.from(document.querySelectorAll(".chapter-nav a, .header-cta"));
 const timelineLinks = Array.from(timeline.querySelectorAll("a"));
@@ -21,7 +22,17 @@ function maxScroll() {
 
 function updateProgress() {
   const progress = maxScroll() ? canvas.scrollLeft / maxScroll() : 0;
-  const nextChapter = Math.round(progress * (chapters.length - 1));
+  const chapterPosition = progress * (chapters.length - 1);
+  const nextChapter = Math.round(chapterPosition);
+  if (!reducedMotion.matches) {
+    // Keep every composition at its original position when its chapter is centred.
+    const depth = Math.min(canvas.clientWidth * .075, 115);
+    scenes.forEach((image, index) => {
+      const offset = Math.max(-1, Math.min(1, chapterPosition - index)) * depth;
+      image.style.setProperty("--depth", `${offset.toFixed(2)}px`);
+      foreground[index]?.style.setProperty("--foreground", `${(-offset * .28).toFixed(2)}px`);
+    });
+  }
   timeline.style.setProperty("--journey", `${progress * 80}%`);
 
   if (nextChapter === activeChapter) return;
@@ -42,7 +53,6 @@ function animateFrame(time) {
 
   if (Math.abs(diff) <= .65) {
     canvas.scrollLeft = target;
-    track.style.setProperty("--velocity", "0px");
     animationFrame = 0;
     lastFrame = 0;
     return;
@@ -50,8 +60,6 @@ function animateFrame(time) {
 
   position += diff * (1 - Math.exp(-elapsed / 116));
   canvas.scrollLeft = position;
-  const drift = Math.max(-32, Math.min(32, diff * .075));
-  track.style.setProperty("--velocity", `${drift.toFixed(2)}px`);
   animationFrame = requestAnimationFrame(animateFrame);
 }
 
@@ -61,7 +69,6 @@ function stopAnimation() {
   animationFrame = 0;
   position = canvas.scrollLeft;
   target = position;
-  track.style.setProperty("--velocity", "0px");
 }
 
 function moveTo(left, instantly = false) {
@@ -95,11 +102,32 @@ window.addEventListener("wheel", event => {
   let distance = delta;
   if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) distance *= 18;
   if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) distance *= canvas.clientWidth;
+  else if (!horizontal) distance *= Math.min(1.55, Math.max(1, canvas.clientWidth / 1440));
   moveTo((animationFrame ? target : canvas.scrollLeft) + distance);
 }, { passive: false });
 
 canvas.addEventListener("scroll", updateProgress, { passive: true });
-canvas.addEventListener("pointerdown", stopAnimation, { passive: true });
+let drag = null;
+canvas.addEventListener("pointerdown", event => {
+  stopAnimation();
+  if (event.pointerType !== "mouse" || event.button !== 0 ||
+      event.target.closest("a, button, input, label") || event.shiftKey) return;
+  drag = { id: event.pointerId, startX: event.clientX, left: canvas.scrollLeft };
+  canvas.setPointerCapture(event.pointerId);
+  canvas.classList.add("is-dragging");
+});
+canvas.addEventListener("pointermove", event => {
+  if (drag?.id !== event.pointerId) return;
+  canvas.scrollLeft = drag.left + drag.startX - event.clientX;
+});
+canvas.addEventListener("lostpointercapture", event => {
+  if (drag?.id !== event.pointerId) return;
+  drag = null;
+  canvas.classList.remove("is-dragging");
+});
+canvas.addEventListener("dragstart", event => {
+  if (event.target instanceof HTMLImageElement) event.preventDefault();
+});
 
 function chapterFor(hash) {
   return chapters.find(chapter => `#${chapter.id}` === hash);
@@ -137,7 +165,10 @@ canvas.addEventListener("keydown", event => {
 
 window.addEventListener("hashchange", () => openChapter(chapterFor(location.hash) ?? chapters[0]));
 window.addEventListener("resize", () => openChapter(chapters[Math.max(0, activeChapter)], true));
-reducedMotion.addEventListener("change", stopAnimation);
+reducedMotion.addEventListener("change", () => {
+  stopAnimation();
+  updateProgress();
+});
 openChapter(chapterFor(location.hash) ?? chapters[0], true);
 
 const modules = {
@@ -287,6 +318,9 @@ const artworks = [
   { file: "batibat.jpg", title: "Batibat", author: "John Patrick Ganas", alt: "Фигура с ветвями, напоминающими руки, на фиолетовом фоне" },
   { file: "woodland-knight.jpg", title: "Рыцарь в лесу", author: "Haiyang", alt: "Закованный в доспехи рыцарь в тёмной лесной чаще" },
   { file: "tying-hair.jpg", title: "Tying Hair", author: "Kan Liu", alt: "Девушка завязывает волосы, сидя на летательной машине" },
+  { file: "mythmaker.jpg", title: "Mythmaker Irelia", author: "Bo Chen", alt: "Героиня в окружении красных лент на светлом фоне" },
+  { file: "irelia-clouds.jpg", title: "Irelia · Облака", author: "Bo Chen", alt: "Девушка с развевающимися волосами среди облаков и лепестков" },
+  { file: "irelia-night.jpg", title: "Irelia · Ночной город", author: "Bo Chen", alt: "Героиня с голубым источником света на фоне ночного города" },
   { file: "ashiya.webp", title: "Ashiya", author: "Shy", alt: "Цифровая иллюстрация Ashiya" },
   { file: "spear.jpg", title: "Воин с копьём", author: "Z.W. Gu", alt: "Воин с длинным копьём на ветру" },
   { file: "skylines.jpg", title: "Воздушный город", author: "Kan Liu", alt: "Широкая сцена с кораблём, парящим среди крыш" },
@@ -301,8 +335,28 @@ const lightboxName = document.querySelector("#lightbox-name");
 const lightboxAuthor = document.querySelector("#lightbox-author");
 const artPosition = document.querySelector("#art-position");
 let artworkIndex = 0;
+const zoomButton = document.querySelector("#art-zoom");
+const artWindow = document.querySelector(".art-window");
+
+function setZoom(zoomed) {
+  zoomButton.classList.toggle("zoomed", zoomed);
+  zoomButton.setAttribute("aria-label", zoomed ? "Показать целиком" : "Увеличить изображение");
+}
+
+zoomButton.addEventListener("click", event => {
+  const box = zoomButton.getBoundingClientRect();
+  const x = event.detail ? (event.clientX - box.left) / box.width : .5;
+  const y = event.detail ? (event.clientY - box.top) / box.height : .5;
+  const zoomed = !zoomButton.classList.contains("zoomed");
+  setZoom(zoomed);
+  if (zoomed) {
+    artWindow.scrollLeft = zoomButton.offsetWidth * x - artWindow.clientWidth / 2;
+    artWindow.scrollTop = zoomButton.offsetHeight * y - artWindow.clientHeight / 2;
+  }
+});
 
 function showArtwork(index) {
+  setZoom(false);
   artworkIndex = (index + artworks.length) % artworks.length;
   const artwork = artworks[artworkIndex];
   lightboxImage.src = `assets/${artwork.file}`;

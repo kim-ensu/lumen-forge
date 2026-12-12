@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101116">
-  <meta name="description" content="Lumen Forge — школа цифрового рисунка. От первого штриха до персонажей и миров, которые оживают на экране.">
-  <title>Lumen Forge — школа цифрового рисунка</title>
+  <meta name="description" content="Lumen — школа цифрового рисунка. От первого штриха до персонажей и миров, которые оживают на экране.">
+  <title>Lumen — школа цифрового рисунка</title>
   <link rel="icon" href="assets/mark.png">
   <link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -28,13 +28,13 @@
     <a class="header-cta" href="#practice">Попробовать</a>
   </header>
 
-  <main class="viewport" id="canvas" tabindex="0" aria-label="Горизонтальный холст Lumen Forge">
+  <main class="viewport" id="canvas" tabindex="0" aria-label="Горизонтальный холст Lumen">
     <div class="track">
       <div class="backdrop" aria-hidden="true">
         <div class="scene scene--hero"><img src="assets/dawnbringer.jpg" width="3840" height="2304" fetchpriority="high" alt=""></div>
-        <div class="scene scene--studio"></div>
+        <div class="scene scene--studio"><img src="assets/irelia-night.jpg" width="3000" height="1620" decoding="async" alt=""></div>
         <div class="scene scene--program"><img src="assets/skylines.jpg" width="3840" height="1263" alt=""></div>
-        <div class="scene scene--gallery"></div>
+        <div class="scene scene--gallery"><img src="assets/irelia-clouds.jpg" width="3000" height="1583" decoding="async" loading="lazy" alt=""></div>
         <div class="scene scene--practice"><img src="assets/spear.jpg" width="1920" height="1108" alt=""></div>
       </div>
 
@@ -121,6 +121,10 @@
             <img src="assets/tying-hair.jpg" width="1428" height="2266" loading="lazy" alt="">
             <span>Kan Liu</span>
           </button>
+          <button type="button" class="artwork artwork--myth" data-zoom="3" aria-label="Открыть Mythmaker Irelia, Bo Chen">
+            <img src="assets/mythmaker.jpg" width="1920" height="1133" loading="lazy" alt="">
+            <span>Bo Chen</span>
+          </button>
         </div>
       </section>
 
@@ -163,7 +167,11 @@
         <button type="button" class="text-button" data-close>Закрыть</button>
       </header>
       <figure class="lightbox-figure">
-        <img id="lightbox-image" alt="">
+        <div class="art-window">
+          <button type="button" id="art-zoom" aria-label="Увеличить изображение">
+            <img id="lightbox-image" alt="">
+          </button>
+        </div>
         <figcaption aria-live="polite"><cite id="lightbox-name"></cite><span id="lightbox-author"></span></figcaption>
       </figure>
       <footer class="lightbox-navigation">
