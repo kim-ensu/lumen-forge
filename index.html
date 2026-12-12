@@ -8,8 +8,8 @@
   <title>Lumen — школа цифрового рисунка</title>
   <link rel="icon" href="assets/mark.png">
   <link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=depth1">
-  <script src="main.js?v=depth1" defer></script>
+  <link rel="stylesheet" href="styles.css?v=petals2">
+  <script src="main.js?v=petals2" defer></script>
   <script src="study-strokes.js" defer></script>
   <script src="effects.js" defer></script>
 </head>
@@ -45,23 +45,34 @@
         </svg>
       </div>
       <div class="fragments" aria-hidden="true">
-        <!-- Paths are in the source illustration's coordinate system. -->
         <svg width="0" height="0" focusable="false">
           <defs>
-            <image id="cloud-fabric" href="assets/irelia-clouds-1440.jpg" width="1440" height="760"/>
-            <clipPath id="petal-cut"><path d="M40 671 Q50 676 79 683 Q83 704 68 709 Q48 705 40 671Z"/></clipPath>
-            <clipPath id="bud-cut"><path d="M1326 544 Q1339 544 1352 553 Q1359 558 1359 566 Q1333 578 1326 544Z"/></clipPath>
-            <clipPath id="silk-cut"><path d="M282 575 C347 496 433 459 535 482 Q577 495 619 519 L609 592 C505 526 399 440 282 575Z"/></clipPath>
-            <clipPath id="cord-cut"><path d="M1106 430 Q1107 366 1181 364 C1325 363 1381 492 1475 472 L1457 465 Q1470 442 1516 442 Q1561 414 1588 423 Q1611 413 1623 386 L1620 412 L1634 402 L1622 440 L1583 449 C1587 474 1554 481 1545 463 Q1531 470 1511 491 C1420 548 1352 434 1283 415 Q1157 374 1106 430Z"/></clipPath>
-            <clipPath id="sash-cut"><path d="M291 185 Q325 153 396 191 L424 218 L394 246 Q378 254 310 244 L366 209 Q324 198 291 185Z"/></clipPath>
-            <symbol id="petal" viewBox="39 670 43 41"><use href="#cloud-fabric" clip-path="url(#petal-cut)"/></symbol>
-            <symbol id="bud" viewBox="1324 542 37 31"><use href="#cloud-fabric" clip-path="url(#bud-cut)"/></symbol>
-            <symbol id="silk" viewBox="277 465 345 133"><use href="#cloud-fabric" clip-path="url(#silk-cut)"/></symbol>
-            <symbol id="cord" viewBox="1103 358 535 154">
-              <image href="assets/skylines-detail-west-560.jpg" width="1861" height="888" clip-path="url(#cord-cut)"/>
+            <linearGradient id="petal-blush" x1="25%" y1="0%" x2="65%" y2="100%">
+              <stop stop-color="#ffe2ed"/>
+              <stop offset=".27" stop-color="#f8a7c3"/>
+              <stop offset=".66" stop-color="#cf537b"/>
+              <stop offset="1" stop-color="#772453"/>
+            </linearGradient>
+            <linearGradient id="petal-fold" x1="95%" y1="0%" x2="5%" y2="75%">
+              <stop stop-color="#fff3f4"/>
+              <stop offset=".45" stop-color="#ffb5be"/>
+              <stop offset="1" stop-color="#df5b83" stop-opacity=".2"/>
+            </linearGradient>
+            <symbol id="blossom" viewBox="0 0 100 100">
+              <path fill="url(#petal-blush)" d="M47 95C41 72 8 64 10 32C11 13 29 1 43 9L51 19Q54 8 65 6C83 3 96 24 88 47C80 69 60 79 47 95Z"/>
+              <path fill="url(#petal-fold)" d="M47 95C61 63 77 48 73 23Q71 13 65 6C85 3 96 25 88 47C80 69 60 79 47 95Z"/>
+              <path fill="none" stroke="#fff3f3" stroke-opacity=".4" stroke-width="1.6" d="M48 88Q39 57 51 20M45 77Q35 53 24 44"/>
             </symbol>
-            <symbol id="sash" viewBox="288 166 138 88">
-              <image href="assets/spear-1440.jpg" width="1440" height="831" clip-path="url(#sash-cut)"/>
+            <symbol id="curled" viewBox="0 0 100 100">
+              <path fill="url(#petal-blush)" d="M14 89C24 68 7 39 30 18Q44 5 62 12L67 20Q80 13 89 26C96 58 65 83 14 89Z"/>
+              <path fill="#8f3059" opacity=".48" d="M14 89Q41 77 59 32Q70 30 88 26Q60 78 14 89Z"/>
+              <path fill="url(#petal-fold)" d="M14 89C62 77 60 31 89 26C96 58 65 83 14 89Z"/>
+              <path fill="none" stroke="#fff6ef" stroke-opacity=".5" stroke-width="2" d="M39 78C61 61 66 31 89 26"/>
+            </symbol>
+            <symbol id="slender" viewBox="0 0 100 100">
+              <path fill="url(#petal-blush)" d="M6 74C23 56 26 19 68 18Q89 18 95 36C88 64 43 60 6 74Z"/>
+              <path fill="url(#petal-fold)" d="M6 74C38 53 72 55 95 36C89 62 47 63 6 74Z"/>
+              <path fill="#fff5ec" opacity=".55" d="M10 71Q25 51 33 37Q29 53 10 71Z"/>
             </symbol>
           </defs>
         </svg>

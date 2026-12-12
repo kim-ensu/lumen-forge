@@ -10,35 +10,34 @@ const timelineLinks = Array.from(timeline.querySelectorAll("a"));
 const chapterNumber = document.querySelector("#current-chapter");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-// Each group spans one chapter. x/y are percentages of the artwork area,
-// followed by width in vw, rotation in degrees and the parallax multiplier.
+// Petal centres in each chapter (%), size, tilt and relative depth.
 const motifs = [
   [
-    ["petal", 39, 8, 2.4, 86, .8], ["bud", 35, 13, 1.2, 35, .6],
-    ["petal", 85, 23, 3.9, 62, 1.5], ["bud", 90, 16, 1.6, 125, .7],
-    ["petal", 45, 80, 2.5, 135, 1], ["bud", 39, 88, 1.4, 30, .65],
-    ["silk", 89, 77, 34, -9, 1.25]
+    [39, 13, 2.4, 86, .8], [31, 8, 1.4, 35, .6],
+    [85, 23, 3.6, 62, 1.5], [91, 15, 1.8, 125, .7],
+    [45, 80, 2.9, 135, 1], [39, 88, 1.6, 30, .65],
+    [85, 75, 3.2, 110, 1.25]
   ],
   [
-    ["petal", 27, 8, 2.2, 102, .85], ["bud", 34, 12, 1, 155, .6],
-    ["petal", 46, 74, 3.4, 48, 1.3], ["bud", 41, 81, 1.7, -22, .9],
-    ["petal", 96, 27, 3.1, 110, 1.2]
+    [32, 10, 2.5, 102, .85], [35, 16, 1.5, 155, .6],
+    [43, 74, 3.3, 48, 1.3], [39, 87, 1.9, -22, .9],
+    [96, 27, 2.8, 110, 1.2]
   ],
   [
-    ["cord", 38, 89, 20, -6, 1.3], ["petal", 26, 79, 2.2, 18, .8],
-    ["petal", 46, 20, 2.8, 111, 1.25], ["bud", 41, 14, 1.4, 3, .7],
-    ["petal", 96, 93, 2.8, 75, 1.45]
+    [39, 88, 3.1, -6, 1.3], [30, 82, 1.7, 18, .8],
+    [44, 21, 2.7, 111, 1.25], [41, 12, 1.6, 3, .7],
+    [93, 85, 2.8, 75, 1.45]
   ],
   [
-    ["petal", 10, 9, 2.1, 34, .8], ["petal", 34, 21, 3.6, 106, 1.35],
-    ["bud", 39, 13, 1.6, 124, .65], ["bud", 27, 79, 2, -13, .8],
-    ["petal", 34, 86, 4.3, 35, 1.6], ["petal", 95, 29, 2.6, 130, 1.1],
-    ["bud", 98, 21, 1.3, 65, .6]
+    [16, 10, 2.1, 34, .8], [34, 21, 3.2, 106, 1.35],
+    [39, 13, 1.6, 124, .65], [27, 79, 2, -13, .8],
+    [34, 86, 3.8, 35, 1.6], [95, 29, 2.6, 130, 1.1],
+    [98, 21, 1.5, 65, .6]
   ],
   [
-    ["petal", 6, 15, 2.3, 55, .8], ["bud", 12, 9, 1.4, 18, .7],
-    ["sash", 48, 79, 14, -24, 1.3], ["petal", 36, 87, 2.8, 69, 1.1],
-    ["petal", 89, 25, 2.6, 112, 1]
+    [12, 15, 2.3, 55, .8], [17, 9, 1.6, 18, .7],
+    [48, 79, 3.1, -24, 1.3], [36, 87, 2.8, 69, 1.1],
+    [88, 20, 2.6, 112, 1]
   ]
 ];
 
@@ -49,16 +48,21 @@ const fragmentGroups = motifs.map((items, chapter) => {
   group.className = "fragment-group";
   group.dataset.scene = chapters[chapter].id;
   group.style.left = `${chapter * 100}vw`;
-  items.forEach(([shape, x, y, size, angle, speed], i) => {
+  items.forEach(([x, y, size, angle, speed], i) => {
     const piece = document.createElement("div");
-    piece.className = `fragment fragment--${shape}`;
+    const shape = ["blossom", "slender", "curled"][(i + chapter) % 3];
+    piece.className = "fragment";
     piece.style.setProperty("--x", x + "%");
     piece.style.setProperty("--y", y + "%");
     piece.style.setProperty("--size", size);
     piece.style.setProperty("--angle", angle + "deg");
     piece.style.setProperty("--speed", speed);
-    piece.style.setProperty("--period", (7 + (chapter + i * 3) % 5) + "s");
-    piece.style.setProperty("--phase", (-i * 2.3 - chapter) + "s");
+    // Stagger the gusts and keep the flutter independent of the travel time.
+    const period = 10.5 - speed * 2 + (i % 3);
+    const phase = (.41 + i * .38197 + chapter * .23) % 1;
+    piece.style.setProperty("--period", period + "s");
+    piece.style.setProperty("--phase", -phase * period + "s");
+    piece.style.setProperty("--flutter", (3.4 + (i * 3 + chapter) % 5 * .55) + "s");
     const sprite = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     const use = document.createElementNS(sprite.namespaceURI, "use");
     use.setAttribute("href", "#" + shape);
