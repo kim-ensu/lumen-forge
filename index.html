@@ -8,11 +8,11 @@
   <title>Lumen — школа цифрового рисунка</title>
   <link rel="icon" href="assets/mark.png">
   <link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=palette2">
+  <link rel="stylesheet" href="styles.css?v=paper1">
   <script src="main.js?v=palette2" defer></script>
   <script src="petals.js?v=fall3" defer></script>
   <script src="study-strokes.js" defer></script>
-  <script src="effects.js?v=ink5" defer></script>
+  <script src="effects.js?v=paper1" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -86,12 +86,12 @@
           <div class="study-controls">
             <fieldset class="segmented" aria-label="Этап работы над персонажем">
               <label><input type="radio" name="study-stage" value="sketch"><span>Эскиз</span></label>
-              <label><input type="radio" name="study-stage" value="color" checked><span>Цвет</span></label>
+              <label><input type="radio" name="study-stage" value="color"><span>Цвет</span></label>
             </fieldset>
             <button type="button" class="text-button study-replay" hidden>Повторить анимацию</button>
           </div>
         </div>
-        <figure class="study" data-stage="color">
+        <figure class="study" data-stage="blank">
           <div class="study-art">
             <img class="study-sketch" src="assets/character-sketch.jpg" loading="lazy" width="944" height="1146" alt="Линейный эскиз персонажа" aria-hidden="true">
             <img class="study-color" src="assets/character-color.jpg" loading="lazy" width="1217" height="1680" alt="Цветная иллюстрация персонажа на фоне голубого неба">

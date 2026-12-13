@@ -701,7 +701,7 @@ cite, em { font-style: normal; }
   background: rgba(16,17,22,.65);
 }
 
-.segmented::before {
+.segmented:has(input:checked)::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -756,6 +756,7 @@ cite, em { font-style: normal; }
 }
 
 .study-art {
+  background: #fff;
   height: clamp(310px, 67vh, 720px);
   box-shadow: 12px 14px 0 -1px #232532, 12px 14px 0 0 rgba(247,243,250,.22);
 }
@@ -773,6 +774,9 @@ cite, em { font-style: normal; }
 }
 
 .study-art .study-sketch { object-fit: contain; object-position: center; background: #fff; }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .study[data-stage="blank"] img { opacity: 0; }
+}
 .study[data-stage="sketch"] .study-color { opacity: 0; }
 .study-paint { display: block; pointer-events: none; }
 .study-paint[hidden] { display: none; }

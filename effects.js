@@ -11,26 +11,6 @@
     });
   }
 
-  function onArrival(chapter, action) {
-    let pending;
-    const observer = new IntersectionObserver(([entry]) => {
-      clearTimeout(pending);
-      if (entry.intersectionRatio < .72) return;
-      pending = setTimeout(() => {
-        stop();
-        action();
-      }, 190);
-    }, { root: viewport, threshold: .72 });
-
-    function stop() {
-      clearTimeout(pending);
-      observer.disconnect();
-    }
-
-    observer.observe(chapter);
-    return stop;
-  }
-
   function prepareTitle(title) {
     title.classList.add("animated-title");
     let fill = document.createElement("span");
@@ -285,15 +265,23 @@
 
   async function playPainting() {
     stopPainting();
-    if (reducedMotion.matches || !studyContext || typeof studyStrokes === "undefined") return;
+    if (replay.hidden) {
+      setStudyStage("color");
+      return;
+    }
 
+    setStudyStage("blank");
     const currentRun = paintRun;
     try {
       await Promise.all(Object.values(studyImages).map(image => image.decode()));
     } catch {
+      if (currentRun !== paintRun) return;
+      stopWatchingStudy();
+      setStudyStage(studyImages.color.naturalWidth ? "color" : "sketch");
       return;
     }
     if (currentRun !== paintRun || reducedMotion.matches) return;
+    stopWatchingStudy();
 
     const bounds = studyArt.getBoundingClientRect();
     const resolution = Math.min(1.3, 840 / Math.max(bounds.width, bounds.height));
@@ -361,12 +349,35 @@
     paintFrame = requestAnimationFrame(draw);
   }
 
-  function updateReplay() {
-    replay.hidden = reducedMotion.matches || !studyContext;
+  // Keep the paper blank until the artwork itself is in view, even on a slow connection.
+  const threshold = .8;
+  let pending;
+  const studyObserver = new IntersectionObserver(entries => {
+    clearTimeout(pending);
+    if (entries.at(-1).intersectionRatio < threshold) {
+      stopPainting();
+      return;
+    }
+    pending = setTimeout(playPainting, 190);
+  }, { root: viewport, threshold });
+
+  function stopWatchingStudy() {
+    clearTimeout(pending);
+    studyObserver.disconnect();
   }
 
+  function updateReplay() {
+    replay.hidden = reducedMotion.matches || !studyContext || typeof studyStrokes === "undefined";
+    if (replay.hidden && study.dataset.stage === "blank") {
+      stopWatchingStudy();
+      stopPainting();
+      setStudyStage("color");
+    }
+  }
+
+  setStudyStage("blank");
   updateReplay();
-  const stopWatchingStudy = replay.hidden ? () => {} : onArrival(document.querySelector(".studio"), playPainting);
+  if (!replay.hidden) studyObserver.observe(studyArt);
   controls.addEventListener("change", event => {
     stopWatchingStudy();
     stopPainting();
