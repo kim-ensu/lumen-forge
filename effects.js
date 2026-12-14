@@ -350,7 +350,7 @@
   }
 
   // Keep the paper blank until the artwork itself is in view, even on a slow connection.
-  const threshold = .8;
+  const threshold = .3;
   let pending;
   const studyObserver = new IntersectionObserver(entries => {
     clearTimeout(pending);
