@@ -26,6 +26,30 @@ const cityStudy = (() => {
     { label: "Небо и дальний план", start: 7020, duration: 1180, shapes: [] }
   ];
 
+  // Follow the centre of each contrast ridge between pixels. Average along
+  // the stroke only, so close parallel outlines never bleed into each other.
+  function smoothStroke(pixels, strength, direction) {
+    const last = pixels.length - 1;
+    const steps = Math.max(2, Math.round(last / 4));
+    const points = [];
+    for (let k = 0; k <= steps; k++) {
+      const center = Math.round(last * k / steps);
+      const radius = Math.min(4, center, last - center);
+      let x = 0, y = 0, sum = 0;
+      for (let j = -radius; j <= radius; j++) {
+        const i = pixels[center + j], d = direction[i];
+        const left = strength[i - d], right = strength[i + d];
+        const shift = .5 * (right - left) / (2 * strength[i] - left - right);
+        const weight = radius + 1 - Math.abs(j);
+        x += weight * (i % w + .5 + shift * (d === 1 ? 1 : d - w));
+        y += weight * (Math.floor(i / w) + .5 + (d === 1 ? 0 : shift));
+        sum += weight;
+      }
+      points.push({ x: x / (sum * scale), y: y / (sum * scale) });
+    }
+    return points;
+  }
+
   // Keep local contrast ridges, then join neighbouring pixels into pen strokes.
   function trace(image) {
     const sheet = document.createElement("canvas");
@@ -76,19 +100,20 @@ const cityStudy = (() => {
     for (let i = 0; i < edge.length; i++) {
       if (!edge[i] || strength[i] < 62) continue;
       edge[i] = 0;
-      const points = branch(i).reverse().concat(i, branch(i));
-      if (points.length < 5) continue;
+      const chain = branch(i).reverse().concat(i, branch(i));
+      if (chain.length < 7) continue;
+      const points = smoothStroke(chain, strength, direction);
       const x = i % w, y = Math.floor(i / w);
       const distance = Math.hypot(x - w * .33, y - h * .4);
-      lines.push({ points, distance, weight: Math.min(1, strength[i] / 250) });
+      lines.push({ points, length: chain.length, distance, weight: Math.min(1, strength[i] / 250) });
     }
     lines.sort((a,b) => a.distance - b.distance);
-    const length = lines.reduce((sum,line) => sum + line.points.length, 0);
+    const length = lines.reduce((sum,line) => sum + line.length, 0);
     let offset = 0;
     for (const line of lines) {
       line.start = 3100 * offset / length;
-      offset += line.points.length;
-      line.duration = Math.min(420, 65 + line.points.length * 2);
+      offset += line.length;
+      line.duration = Math.min(420, 65 + line.length * 2);
     }
     return lines;
   }
@@ -98,6 +123,7 @@ const cityStudy = (() => {
     let ink, index, active;
     function reset(context) {
       ink = context;
+      ink.setTransform(ink.canvas.width / width, 0, 0, ink.canvas.height / height, 0, 0);
       ink.lineCap = ink.lineJoin = "round";
       ink.fillStyle = "white";
       ink.fillRect(0, 0, width, height);
@@ -111,23 +137,39 @@ const cityStudy = (() => {
       for (let j = active.length - 1; j >= 0; j--) {
         const pen = active[j];
         const { points, weight, start, duration } = pen.line;
-        const end = Math.ceil(points.length * Math.min(1, (time - start) / duration));
+        const end = Math.ceil((points.length - 1) * Math.min(1, (time - start) / duration));
         if (end <= pen.drawn) continue;
         ink.lineWidth = .86 + 1.5 * weight;
         ink.strokeStyle = "rgba(30,26,28," + (.43 + .52 * weight) + ")";
         ink.beginPath();
-        for (let k = Math.max(0, pen.drawn - 1); k < end; k++) {
-          const p = points[k];
-          ink.lineTo((p % w + .5) / scale, (Math.floor(p / w) + .5) / scale);
+        // Joining at midpoints keeps the tangent continuous across frames.
+        const p = points[pen.drawn], prev = points[pen.drawn - 1] || p;
+        ink.moveTo((prev.x + p.x) / 2, (prev.y + p.y) / 2);
+        for (let k = pen.drawn; k < end; k++) {
+          const a = points[k], b = points[k + 1];
+          ink.quadraticCurveTo(a.x, a.y, (a.x + b.x) / 2, (a.y + b.y) / 2);
+        }
+        if (end === points.length - 1) {
+          ink.lineTo(points[end].x, points[end].y);
+          active.splice(j, 1);
         }
         ink.stroke();
         pen.drawn = end;
-        if (end === points.length) active.splice(j, 1);
       }
     }
-    reset(sketch.getContext("2d"));
-    advance(Infinity);
-    return { reset, advance };
+    function renderSketch() {
+      // Match object-fit: cover, including high-DPI and ultrawide screens.
+      const fit = Math.max(sketch.clientWidth / width, sketch.clientHeight / height);
+      const target = fit * devicePixelRatio * 1.25;
+      // Eighths keep both 1920 and 632 integral without changing the aspect ratio.
+      const density = Math.max(1, Math.min(2, Math.ceil(target * 8) / 8));
+      if (ink && sketch.width >= width * density) return;
+      sketch.width = width * density;
+      sketch.height = height * density;
+      reset(sketch.getContext("2d"));
+      advance(Infinity);
+    }
+    return { reset, advance, renderSketch };
   }
   return { width, height, phases, prepare };
 })();

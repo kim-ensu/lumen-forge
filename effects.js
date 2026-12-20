@@ -246,9 +246,10 @@
   };
   let studyImages, cityPen;
   function prepareCity() {
-    if (studyImages !== city || cityPen || !city.color.naturalWidth) return;
+    if (studyImages !== city || !city.color.naturalWidth) return;
     try {
-      cityPen = cityStudy.prepare(city.color, city.sketch);
+      cityPen ??= cityStudy.prepare(city.color, city.sketch);
+      if (studyCanvas.hidden) cityPen.renderSketch();
     } catch {
       // Browsers can block canvas pixel reads when opening index.html via file://.
       setStudyStage("color");
@@ -279,16 +280,17 @@
     studyCanvas.hidden = true;
     status.hidden = true;
     status.textContent = "";
+    if (studyImages === city) cityPen?.renderSketch();
   }
 
   function paintCity() {
     prepareCity();
     if (!cityPen) return;
     const { width, height, phases } = cityStudy;
-    studyCanvas.width = width;
-    studyCanvas.height = height;
+    studyCanvas.width = city.sketch.width;
+    studyCanvas.height = city.sketch.height;
     cityPen.reset(studyContext);
-    const framing = { x: 0, y: 0, scale: 1 };
+    const framing = { x: 0, y: 0, scale: studyCanvas.width / width };
     const regions = phases.map(phase => ({ ...phase, paths: phase.shapes.map(d => new Path2D(d)) }));
     const last = regions.at(-1);
     setStudyStage("drawing");
@@ -306,7 +308,7 @@
       if (elapsed < regions[0].start) {
         cityPen.advance(elapsed);
       } else {
-        studyContext.drawImage(city.sketch, 0, 0);
+        studyContext.drawImage(city.sketch, 0, 0, width, height);
         const label = colorRegions(studyContext, city.color, framing, regions, elapsed);
         if (status.textContent !== label) status.textContent = label;
       }
@@ -452,7 +454,10 @@
     playPainting();
   });
   window.addEventListener("resize", () => {
-    if (studyImages !== city && !studyCanvas.hidden) {
+    if (studyImages === city) {
+      // The animated pen shares the sketch renderer. Finish its stroke before resizing.
+      if (studyCanvas.hidden) cityPen?.renderSketch();
+    } else if (!studyCanvas.hidden) {
       setStudyStage("color");
       stopPainting();
     }

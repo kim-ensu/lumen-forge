@@ -307,6 +307,7 @@ const modules = {
   },
   character: {
     image: "tying-hair-960.jpg",
+    bookImage: "character-color.jpg",
     alt: "Девушка завязывает волосы, сидя на летательной машине",
     author: "Kan Liu",
     description: "Ищем позу, костюм и детали, которые рассказывают о герое. Доводим один эскиз до цветной иллюстрации."
@@ -345,9 +346,14 @@ const moduleLayers = moduleButtons.map((button, index) => {
   return layer;
 });
 
-// The book spreads all four plates across the page, sharing the canvas edition's sources.
+// The book can use a separate plate where the gallery already shows the canvas artwork.
 const plates = moduleLayers.map((layer, index) => {
-  const plate = layer.querySelector("img").cloneNode();
+  const { bookImage } = modules[moduleButtons[index].dataset.module];
+  const plate = bookImage ? new Image() : layer.querySelector("img").cloneNode();
+  if (bookImage) {
+    plate.loading = "lazy";
+    plate.src = `assets/${bookImage}`;
+  }
   plate.className = "book-only";
   plate.alt = "";
   moduleButtons[index].append(plate);

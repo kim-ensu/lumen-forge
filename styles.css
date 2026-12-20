@@ -2099,6 +2099,7 @@ dialog::backdrop { background: #0c0d13d9; backdrop-filter: blur(9px); }
     transition: filter .6s, transform .7s;
   }
   & .module[data-module="light"] img { object-position: 59% 32%; }
+  & .module[data-module="character"] img { object-position: 50% 16%; }
   & .program .module::before {
     transform: none;
     background: linear-gradient(transparent 48%,#16121735 65%,#161217ed);
