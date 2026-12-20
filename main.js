@@ -91,6 +91,10 @@ function setupEditions() {
     buttons.forEach((button, index) => button.setAttribute("aria-pressed", String(index === Number(book))));
     theme.content = book ? "#f6f2e9" : "#101116";
     palette(edition);
+    const portrait = book ? bookPortrait : coverArtwork;
+    const refresh = !preview.hasAttribute("data-page") || artworks[3] !== portrait;
+    artworks[3] = portrait;
+    if (refresh && previewPage === 0) showPreview(0);
   }
   apply(fromURL());
   window.addEventListener("popstate", () => apply(fromURL()));
@@ -118,7 +122,6 @@ function setupEditions() {
     transition = document.startViewTransition(change);
   }));
 }
-setupEditions();
 
 let target = canvas.scrollLeft;
 let position = target;
@@ -440,6 +443,12 @@ const artworks = [
   { file: "dawnbringer.jpg", title: "Dawnbringer Irelia", author: "Bo Chen", style: "Игровая иллюстрация", note: "Сияние клинков очерчивает тёмную броню.", tint: "#43388b", alt: "Героиня в тёмных доспехах в окружении сияющих клинков" }
 ];
 
+const coverArtwork = artworks[3];
+const bookPortrait = {
+  source: "spirit-blossom.jpg", title: "Spirit Blossom Irelia", author: "Bo Chen",
+  style: "Фэнтези", note: "Вытянутая к зрителю рука усиливает глубину портрета.",
+  tint: "#56328b", alt: "Героиня с синими рогами протягивает руку сквозь вихрь розовых лепестков"
+};
 const lightbox = document.querySelector("#lightbox");
 const lightboxImage = document.querySelector("#lightbox-image");
 const lightboxName = document.querySelector("#lightbox-name");
@@ -457,6 +466,7 @@ let previewPage = 0;
 let previewRequest = 0;
 
 function thumbnail(art) {
+  if (art.source) return art.source;
   return "assets/" + art.file.replace(/\.jpg$/, "-560.jpg");
 }
 
@@ -493,14 +503,14 @@ function showPreview(page) {
     image.classList.add("pending");
     image.src = file;
     image.decode().catch(() => {
-      if (request === previewRequest) image.src = `assets/${art.file}`;
+      if (request === previewRequest && art.file) image.src = `assets/${art.file}`;
     }).finally(() => {
       if (request === previewRequest) image.classList.remove("pending");
     });
   });
 }
 
-showPreview(0);
+setupEditions();
 document.querySelector("#preview-prev").addEventListener("click", () => showPreview(previewPage - 1));
 document.querySelector("#preview-next").addEventListener("click", () => showPreview(previewPage + 1));
 
@@ -523,40 +533,43 @@ zoomButton.addEventListener("click", event => {
 
 function showArtwork(index) {
   setZoom(false);
-  artworkIndex = (index + artworks.length) % artworks.length;
-  const artwork = artworks[artworkIndex];
+  artworkIndex = index === "cover" ? null : (Number(index) + artworks.length) % artworks.length;
+  const artwork = artworkIndex === null ? coverArtwork : artworks[artworkIndex];
   // Keep the small version visible while the full-size file loads.
-  const source = `assets/${artwork.file}`;
+  const source = artwork.source ?? `assets/${artwork.file}`;
   lightboxImage.src = thumbnail(artwork);
   const full = new Image();
   full.src = source;
   full.decode().then(() => {
-    if (artworks[artworkIndex] === artwork && lightbox.open) lightboxImage.src = source;
+    if ((artworkIndex === null ? coverArtwork : artworks[artworkIndex]) === artwork && lightbox.open) lightboxImage.src = source;
   }).catch(() => { /* Keep the preview if the original is unavailable. */ });
   lightboxImage.alt = artwork.alt;
   lightboxName.textContent = artwork.title;
   lightboxAuthor.textContent = artwork.author;
   document.querySelector("#lightbox-note").textContent = artwork.style + " · " + artwork.note;
-  artPosition.textContent = `${artworkIndex + 1} / ${artworks.length}`;
+  artPosition.textContent = artworkIndex === null ? "Обложка" : `${artworkIndex + 1} / ${artworks.length}`;
 }
 
 for (const button of document.querySelectorAll("[data-zoom]")) {
   button.addEventListener("click", () => {
     stopAnimation();
-    showArtwork(Number(button.dataset.zoom));
+    showArtwork(button.dataset.zoom);
     lightbox.showModal();
   });
 }
 
-document.querySelector("#art-back").addEventListener("click", () => showArtwork(artworkIndex - 1));
-document.querySelector("#art-next").addEventListener("click", () => showArtwork(artworkIndex + 1));
+const previousArt = () => showArtwork((artworkIndex ?? 0) - 1);
+const nextArt = () => showArtwork((artworkIndex ?? -1) + 1);
+document.querySelector("#art-back").addEventListener("click", previousArt);
+document.querySelector("#art-next").addEventListener("click", nextArt);
 lightbox.addEventListener("close", () => {
+  if (artworkIndex === null) return;
   const page = Math.floor(artworkIndex / tiles.length);
   if (page !== previewPage) showPreview(page);
 });
 lightbox.addEventListener("keydown", event => {
-  if (event.key === "ArrowLeft") showArtwork(artworkIndex - 1);
-  else if (event.key === "ArrowRight") showArtwork(artworkIndex + 1);
+  if (event.key === "ArrowLeft") previousArt();
+  else if (event.key === "ArrowRight") nextArt();
   else return;
   event.preventDefault();
 });

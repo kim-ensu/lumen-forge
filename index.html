@@ -11,8 +11,8 @@
   <script>
     if (new URLSearchParams(location.search).get("view") === "book") document.documentElement.dataset.edition = "book";
   </script>
-  <link rel="stylesheet" href="styles.css?v=editions1">
-  <script src="main.js?v=editions1" defer></script>
+  <link rel="stylesheet" href="styles.css?v=blades1">
+  <script src="main.js?v=editions2" defer></script>
   <script src="petals.js?v=fall3" defer></script>
   <script src="study-strokes.js" defer></script>
   <script src="effects.js?v=paper2" defer></script>
@@ -87,8 +87,19 @@
           <a class="solid-button" href="#program">Смотреть программу<span class="book-only" aria-hidden="true">→</span></a>
         </div>
         <figure class="book-only cover">
-          <button class="cover-art" type="button" data-zoom="3" aria-haspopup="dialog" aria-label="Открыть «Mythmaker Irelia», Bo Chen">
-            <img src="assets/mythmaker.jpg" width="1920" height="1132" fetchpriority="low" alt="Героиня в окружении красных лент">
+          <button class="cover-art" type="button" data-zoom="cover" aria-haspopup="dialog" aria-label="Открыть «Mythmaker Irelia», Bo Chen">
+            <svg class="blade-art" viewBox="350 0 1260 1133" aria-hidden="true">
+              <defs>
+                <clipPath id="blade-frame">
+                  <rect x="350" width="1260" height="1133"/>
+                  <path d="M305 237C289 289 296 334 350 356L375 366V433C286 390 255 324 305 237Z"/>
+                  <path d="M129 591C131 657 189 675 260 659Q312 644 384 611L384 709C236 744 102 736 129 591Z"/>
+                  <path d="M24 1110C62 1025 212 880 361 804V849Q318 864 280 889Q314 867 360 856V904C230 947 111 1025 24 1110Z"/>
+                  <path d="M1609 107Q1643 70 1705 50C1608 150 1802 224 1637 311Q1657 279 1656 249C1647 216 1621 211 1605 228L1592 214V142C1619 138 1624 121 1609 107Z"/>
+                </clipPath>
+              </defs>
+              <image href="assets/mythmaker.jpg" width="1920" height="1133" clip-path="url(#blade-frame)"/>
+            </svg>
             <svg class="seal" viewBox="0 0 100 100" aria-hidden="true">
               <circle cx="50" cy="50" r="49" fill="currentColor"/>
               <defs><path id="seal-type" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1 -74 0"/></defs>
