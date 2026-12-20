@@ -236,10 +236,26 @@
   const studyCanvas = study.querySelector(".study-paint");
   const status = study.querySelector(".study-phase");
   const studyContext = studyCanvas.getContext("2d");
-  const studyImages = {
+  const character = {
     sketch: study.querySelector(".study-sketch"),
     color: study.querySelector(".study-color")
   };
+  const city = {
+    sketch: study.querySelector(".city-sketch"),
+    color: study.querySelector(".city-color")
+  };
+  let studyImages, cityPen;
+  function prepareCity() {
+    if (studyImages !== city || cityPen || !city.color.naturalWidth) return;
+    try {
+      cityPen = cityStudy.prepare(city.color, city.sketch);
+    } catch {
+      // Browsers can block canvas pixel reads when opening index.html via file://.
+      setStudyStage("color");
+      replay.hidden = true;
+    }
+  }
+  city.color.addEventListener("load", prepareCity);
   const controls = document.querySelector(".segmented");
   const choices = [...controls.querySelectorAll("input")];
   const replay = document.querySelector(".study-replay");
@@ -265,6 +281,40 @@
     status.textContent = "";
   }
 
+  function paintCity() {
+    prepareCity();
+    if (!cityPen) return;
+    const { width, height, phases } = cityStudy;
+    studyCanvas.width = width;
+    studyCanvas.height = height;
+    cityPen.reset(studyContext);
+    const framing = { x: 0, y: 0, scale: 1 };
+    const regions = phases.map(phase => ({ ...phase, paths: phase.shapes.map(d => new Path2D(d)) }));
+    const last = regions.at(-1);
+    setStudyStage("drawing");
+    status.textContent = "Линии";
+    status.hidden = studyCanvas.hidden = false;
+    let start;
+    function draw(time) {
+      start ??= time;
+      const elapsed = time - start;
+      if (elapsed >= last.start + last.duration || reducedMotion.matches) {
+        setStudyStage("color");
+        stopPainting();
+        return;
+      }
+      if (elapsed < regions[0].start) {
+        cityPen.advance(elapsed);
+      } else {
+        studyContext.drawImage(city.sketch, 0, 0);
+        const label = colorRegions(studyContext, city.color, framing, regions, elapsed);
+        if (status.textContent !== label) status.textContent = label;
+      }
+      paintFrame = requestAnimationFrame(draw);
+    }
+    paintFrame = requestAnimationFrame(draw);
+  }
+
   async function playPainting() {
     stopPainting();
     if (replay.hidden) {
@@ -275,7 +325,8 @@
     setStudyStage("blank");
     const currentRun = paintRun;
     try {
-      await Promise.all(Object.values(studyImages).map(image => image.decode()));
+      if (studyImages === city) await city.color.decode();
+      else await Promise.all(Object.values(studyImages).map(image => image.decode()));
     } catch {
       if (currentRun !== paintRun) return;
       stopWatchingStudy();
@@ -284,6 +335,7 @@
     }
     if (currentRun !== paintRun || reducedMotion.matches) return;
     stopWatchingStudy();
+    if (studyImages === city) return paintCity();
 
     const bounds = studyArt.getBoundingClientRect();
     const resolution = Math.min(1.3, 840 / Math.max(bounds.width, bounds.height));
@@ -369,7 +421,8 @@
   }
 
   function updateReplay() {
-    replay.hidden = reducedMotion.matches || !studyContext || typeof studyStrokes === "undefined";
+    const missing = studyImages === city ? typeof cityStudy === "undefined" : typeof studyStrokes === "undefined";
+    replay.hidden = reducedMotion.matches || !studyContext || missing;
     if (replay.hidden && study.dataset.stage === "blank") {
       stopWatchingStudy();
       stopPainting();
@@ -377,9 +430,17 @@
     }
   }
 
-  setStudyStage("blank");
-  updateReplay();
-  if (!replay.hidden) studyObserver.observe(studyArt);
+  function openStudy() {
+    stopWatchingStudy();
+    stopPainting();
+    studyImages = document.documentElement.dataset.edition === "book" ? city : character;
+    setStudyStage("blank");
+    updateReplay();
+    prepareCity();
+    if (!replay.hidden) studyObserver.observe(studyArt);
+  }
+  openStudy();
+  document.addEventListener("editionchange", openStudy);
   controls.addEventListener("change", event => {
     stopWatchingStudy();
     stopPainting();
@@ -391,7 +452,7 @@
     playPainting();
   });
   window.addEventListener("resize", () => {
-    if (!studyCanvas.hidden) {
+    if (studyImages !== city && !studyCanvas.hidden) {
       setStudyStage("color");
       stopPainting();
     }

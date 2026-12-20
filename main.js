@@ -85,12 +85,16 @@ function setupEditions() {
   const buttons = document.querySelectorAll(".editions button");
   const theme = document.querySelector('meta[name="theme-color"]');
   const fromURL = () => new URL(location.href).searchParams.get("view") === "book";
+  let activeEdition;
   function apply(book) {
     const edition = book ? "book" : "canvas";
+    if (edition === activeEdition) return;
+    activeEdition = edition;
     root.dataset.edition = edition;
-    if (!book && document.querySelector('[name="study-stage"][value="compare"]:checked')) {
-      document.querySelector('[name="study-stage"][value="color"]').click();
-    }
+    document.dispatchEvent(new Event("editionchange"));
+    // Select the opening plate before lazy images decode, even outside the viewport.
+    moduleRequest++;
+    selectModule(book ? 1 : 0, false);
     moduleAutoplay.setAttribute("aria-controls", book ? "program-plates" : "program-artwork");
     buttons.forEach((button, index) => button.setAttribute("aria-pressed", String(index === Number(book))));
     theme.content = book ? "#f6f2e9" : "#101116";
@@ -386,6 +390,11 @@ async function showModule(index, automatic = false) {
   if (request !== moduleRequest) return;
   if (automatic && !canRotateModules()) return;
 
+  selectModule(index, true);
+}
+
+function selectModule(index, animate) {
+  const layer = moduleLayers[index];
   const outgoing = moduleLayers[currentModule];
   outgoing.classList.remove("is-current");
   outgoing.setAttribute("aria-hidden", "true");
@@ -400,7 +409,7 @@ async function showModule(index, automatic = false) {
   moduleCredit.textContent = item.author;
   moduleDescription.textContent = item.description;
 
-  if (!reducedMotion.matches) {
+  if (animate && !reducedMotion.matches) {
     for (const animation of moduleDescription.getAnimations()) animation.cancel();
     moduleDescription.animate([{ opacity: .45, translate: "0 3px" }, { opacity: 1, translate: "0 0" }], {
       duration: 480,

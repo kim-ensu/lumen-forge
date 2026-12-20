@@ -11,11 +11,12 @@
   <script>
     if (new URLSearchParams(location.search).get("view") === "book") document.documentElement.dataset.edition = "book";
   </script>
-  <link rel="stylesheet" href="styles.css?v=folio1">
-  <script src="main.js?v=folio1" defer></script>
+  <link rel="stylesheet" href="styles.css?v=city1">
+  <script src="main.js?v=city1" defer></script>
   <script src="petals.js?v=fall3" defer></script>
   <script src="study-strokes.js" defer></script>
-  <script src="effects.js?v=folio1" defer></script>
+  <script src="city-study.js" defer></script>
+  <script src="effects.js?v=city1" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -116,9 +117,10 @@
         <div class="studio-copy">
           <p class="eyebrow"><span aria-hidden="true"></span> Мастерская</p>
           <h2 id="studio-title">Всё начинается<br>с <em>линии.</em></h2>
-          <p class="section-lead">Из нескольких штрихов вырастает персонаж. Разберись, как силуэт, свет и цвет рассказывают его историю.</p>
+          <p class="section-lead canvas-only">Из нескольких штрихов вырастает персонаж. Разберись, как силуэт, свет и цвет рассказывают его историю.</p>
+          <p class="section-lead book-only">Проследи, как из линий вырастает город, а свет и цвет разделяют планы.</p>
           <div class="study-controls">
-            <fieldset class="segmented" aria-label="Этап работы над персонажем">
+            <fieldset class="segmented" aria-label="Этап работы над иллюстрацией">
               <label><input type="radio" name="study-stage" value="sketch"><span>Эскиз</span></label>
               <label><input type="radio" name="study-stage" value="color"><span>Цвет</span></label>
               <label class="book-only"><input type="radio" name="study-stage" value="compare"><span>Сравнить</span></label>
@@ -128,8 +130,10 @@
         </div>
         <figure class="study" data-stage="blank">
           <div class="study-art">
-            <img class="study-sketch" src="assets/character-sketch.jpg" loading="lazy" width="944" height="1146" alt="Линейный эскиз персонажа" aria-hidden="true">
-            <img class="study-color" src="assets/character-color.jpg" loading="lazy" width="1217" height="1680" alt="Цветная иллюстрация персонажа на фоне голубого неба">
+            <img class="study-sketch canvas-only" src="assets/character-sketch.jpg" loading="lazy" width="944" height="1146" alt="Линейный эскиз персонажа" aria-hidden="true">
+            <img class="study-color canvas-only" src="assets/character-color.jpg" loading="lazy" width="1217" height="1680" alt="Цветная иллюстрация персонажа на фоне голубого неба">
+            <canvas class="city-sketch book-only" width="1920" height="632" role="img" aria-label="Контур воздушного корабля и городских крыш"></canvas>
+            <img class="city-color book-only" src="assets/skylines-1920.jpg" loading="lazy" width="1920" height="632" alt="Воздушный корабль парит над городом среди белых лис">
             <canvas class="study-paint" aria-hidden="true" hidden></canvas>
             <span class="study-phase" role="status" hidden></span>
             <div class="comparison book-only">
@@ -137,13 +141,13 @@
               <span aria-hidden="true">↔</span>
             </div>
           </div>
-          <figcaption class="art-credit"><cite>What's up?</cite><span>Kan Liu</span>
+          <figcaption class="art-credit"><cite class="canvas-only">What's up?</cite><cite class="book-only">Воздушный город</cite><span>Kan Liu</span>
             <svg class="study-swatches book-only" viewBox="0 0 188 38" aria-hidden="true">
               <defs>
                 <path id="dab" d="M0 30 12 4 15 2 13 8 18 0 35 2 34 6 37 2 24 32 23 28 19 35 16 32 4 33 8 23 2 32Z"/>
               </defs>
               <use href="#dab" fill="#588ac4"/>
-              <use href="#dab" x="37" y="2" fill="#e7b6ae"/>
+              <use href="#dab" x="37" y="2" fill="#dcac63"/>
               <use href="#dab" x="74" fill="#c54637"/>
               <use href="#dab" x="111" y="3" fill="#713a40"/>
               <use href="#dab" x="148" fill="#252636"/>
