@@ -17,10 +17,22 @@ function setupPalette() {
   const custom = panel.querySelector("#custom-accent");
   const output = panel.querySelector("output");
 
-  // Keep the text and button fills legible on dark illustrations.
+  const colors = {
+    canvas: [...swatches].map(b => [b.value, b.title]),
+    book: [["#b52f25", "Киноварь"], ["#773485", "Сливовый"], ["#2548ae", "Кобальт"],
+      ["#126384", "Лазурный"], ["#09634b", "Изумрудный"], ["#97441b", "Терракота"]]
+  };
+  const chosen = { canvas: colors.canvas[0][0], book: colors.book[0][0] };
+  let edition;
+
+  // Keep accents legible against both the dark canvas and light paper.
   function readable(hex) {
     const rgb = hex.slice(1).match(/../g).map(pair => parseInt(pair, 16));
     const brightness = rgb[0] * .213 + rgb[1] * .715 + rgb[2] * .072;
+    if (edition === "book") {
+      const scale = 1 / Math.max(1, brightness / 88, rgb[1] / 112, rgb[0] / 196);
+      return "#" + rgb.map(c => Math.round(c * scale).toString(16).padStart(2, "0")).join("");
+    }
     if (brightness >= 158) return hex;
     const mix = (158 - brightness) / (255 - brightness);
     return "#" + rgb.map(c => Math.round(c + (255 - c) * mix).toString(16).padStart(2, "0")).join("");
@@ -28,6 +40,7 @@ function setupPalette() {
 
   function setAccent(hex) {
     const color = readable(hex);
+    chosen[edition] = color;
     root.style.setProperty("--accent", color);
     output.value = color.toUpperCase();
     for (const button of swatches) {
@@ -40,14 +53,11 @@ function setupPalette() {
     setAccent(hex);
   }
   for (const button of swatches) {
-    button.style.setProperty("--swatch", button.value);
     button.addEventListener("click", () => choose(button.value));
   }
-  const initial = getComputedStyle(root).getPropertyValue("--accent").trim().toLowerCase();
-  choose(initial);
   custom.addEventListener("input", () => setAccent(custom.value));
   custom.addEventListener("change", () => { custom.value = output.value.toLowerCase(); });
-  panel.querySelector(".palette-reset").addEventListener("click", () => choose(initial));
+  panel.querySelector(".palette-reset").addEventListener("click", () => choose(colors[edition][0][0]));
   for (const event of ["pointerdown", "focusin"]) {
     document.addEventListener(event, e => {
       if (panel.open && !panel.contains(e.target)) panel.open = false;
@@ -58,8 +68,57 @@ function setupPalette() {
     panel.open = false;
     panel.querySelector("summary").focus();
   });
+  return name => {
+    edition = name;
+    swatches.forEach((button, index) => {
+      [button.value, button.title] = colors[name][index];
+      button.setAttribute("aria-label", button.title);
+      button.style.setProperty("--swatch", button.value);
+    });
+    choose(chosen[name]);
+  };
 }
-setupPalette();
+
+function setupEditions() {
+  const root = document.documentElement;
+  const palette = setupPalette();
+  const buttons = document.querySelectorAll(".editions button");
+  const theme = document.querySelector('meta[name="theme-color"]');
+  const fromURL = () => new URL(location.href).searchParams.get("view") === "book";
+  function apply(book) {
+    const edition = book ? "book" : "canvas";
+    root.dataset.edition = edition;
+    buttons.forEach((button, index) => button.setAttribute("aria-pressed", String(index === Number(book))));
+    theme.content = book ? "#f6f2e9" : "#101116";
+    palette(edition);
+  }
+  apply(fromURL());
+  window.addEventListener("popstate", () => apply(fromURL()));
+
+  let transition;
+  buttons.forEach((button, index) => button.addEventListener("click", () => {
+    if (button.getAttribute("aria-pressed") === "true") return;
+    const book = index === 1;
+    const change = () => {
+      const url = new URL(location.href);
+      if (book) url.searchParams.set("view", "book");
+      else url.searchParams.delete("view");
+      history.replaceState(history.state, "", url);
+      apply(book);
+    };
+    transition?.skipTransition();
+    if (reducedMotion.matches) return change();
+    if (!document.startViewTransition) {
+      change();
+      document.body.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 410 });
+      return;
+    }
+    const rect = button.getBoundingClientRect();
+    root.style.setProperty("--origin", (rect.left + rect.width / 2) + "px " + (rect.top + rect.height / 2) + "px");
+    transition = document.startViewTransition(change);
+  }));
+}
+setupEditions();
 
 let target = canvas.scrollLeft;
 let position = target;
@@ -513,10 +572,12 @@ document.querySelector("#course-practice").addEventListener("click", () => {
   course.close();
   exercise.showModal();
 });
-document.querySelector("#exercise-open").addEventListener("click", () => {
+function openExercise() {
   stopAnimation();
   exercise.showModal();
-});
+}
+document.querySelector("#exercise-open").addEventListener("click", openExercise);
+document.querySelector(".quick-study").addEventListener("click", openExercise);
 
 // Fictional programme and hosts for the Lumen demo.
 const eventDetails = [

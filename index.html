@@ -8,23 +8,33 @@
   <title>Lumen — школа цифрового рисунка</title>
   <link rel="icon" href="assets/mark.png">
   <link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=paper1">
-  <script src="main.js?v=palette2" defer></script>
+  <script>
+    if (new URLSearchParams(location.search).get("view") === "book") document.documentElement.dataset.edition = "book";
+  </script>
+  <link rel="stylesheet" href="styles.css?v=editions1">
+  <script src="main.js?v=editions1" defer></script>
   <script src="petals.js?v=fall3" defer></script>
   <script src="study-strokes.js" defer></script>
   <script src="effects.js?v=paper2" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#school" aria-label="Lumen, начало холста">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-name">Lumen</span>
-    </a>
+    <div class="identity">
+      <a class="brand" href="#school" aria-label="Lumen, начало холста">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Lumen</span>
+      </a>
+      <div class="editions" role="group" aria-label="Версия сайта">
+        <button type="button" aria-label="V1 Холст" title="Версия 1 — Холст" aria-pressed="true">V1<span> Холст</span></button>
+        <button type="button" aria-label="V2 Артбук" title="Версия 2 — Артбук" aria-pressed="false">V2<span> Артбук</span></button>
+      </div>
+    </div>
     <nav class="chapter-nav" aria-label="Разделы сайта">
       <a href="#school" aria-current="location">Школа</a>
       <a href="#studio">Мастерская</a>
       <a href="#program">Программа</a>
       <a href="#gallery">Галерея</a>
+      <a class="book-only" href="#practice">Студия</a>
     </nav>
     <div class="header-actions">
       <details class="palette">
@@ -51,6 +61,7 @@
         </div>
       </details>
       <a class="header-cta" href="#practice">Попробовать</a>
+      <button class="book-only solid-button quick-study" type="button" aria-haspopup="dialog" aria-controls="exercise">Этюд за 10 мин</button>
     </div>
   </header>
 
@@ -71,10 +82,22 @@
           <div class="hero-ink">
             <p class="eyebrow"><span aria-hidden="true"></span> Школа цифрового рисунка</p>
             <h1 id="school-title">Рисуй<br><em>свои миры.</em></h1>
-            <p class="hero-intro">От первого штриха до иллюстрации, в&nbsp;которую хочется войти.</p>
+            <p class="hero-intro"><span class="canvas-only">От первого штриха до иллюстрации, в&nbsp;которую хочется войти.</span><span class="book-only">За четыре модуля ты создашь персонажа, придумаешь его мир и нарисуешь свою первую сцену.</span></p>
           </div>
-          <a class="solid-button" href="#program">Смотреть программу</a>
+          <a class="solid-button" href="#program">Смотреть программу<span class="book-only" aria-hidden="true">→</span></a>
         </div>
+        <figure class="book-only cover">
+          <button class="cover-art" type="button" data-zoom="3" aria-haspopup="dialog" aria-label="Открыть «Mythmaker Irelia», Bo Chen">
+            <img src="assets/mythmaker.jpg" width="1920" height="1132" fetchpriority="low" alt="Героиня в окружении красных лент">
+            <svg class="seal" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="49" fill="currentColor"/>
+              <defs><path id="seal-type" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1 -74 0"/></defs>
+              <text fill="var(--ink)"><textPath href="#seal-type" textLength="230">LUMEN ✳ DIGITAL ART ✳ LUMEN ✳ DIGITAL ART ✳ </textPath></text>
+              <path d="M34 66 66 34M36 34H66V64" fill="none" stroke="var(--ink)" stroke-width="3"/>
+            </svg>
+          </button>
+          <figcaption><cite>Mythmaker Irelia</cite>  /  Bo Chen <span aria-hidden="true"></span></figcaption>
+        </figure>
         <p class="hero-credit art-credit"><cite>Dawnbringer Irelia</cite><span>Bo Chen</span></p>
       </section>
 
@@ -88,7 +111,7 @@
               <label><input type="radio" name="study-stage" value="sketch"><span>Эскиз</span></label>
               <label><input type="radio" name="study-stage" value="color"><span>Цвет</span></label>
             </fieldset>
-            <button type="button" class="text-button study-replay" hidden>Повторить анимацию</button>
+            <button type="button" class="text-button study-replay" aria-label="Повторить анимацию" hidden>Повторить<span> анимацию</span></button>
           </div>
         </div>
         <figure class="study" data-stage="blank">
