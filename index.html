@@ -11,11 +11,11 @@
   <script>
     if (new URLSearchParams(location.search).get("view") === "book") document.documentElement.dataset.edition = "book";
   </script>
-  <link rel="stylesheet" href="styles.css?v=blades1">
-  <script src="main.js?v=editions2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=folio1">
+  <script src="main.js?v=folio1" defer></script>
   <script src="petals.js?v=fall3" defer></script>
   <script src="study-strokes.js" defer></script>
-  <script src="effects.js?v=paper2" defer></script>
+  <script src="effects.js?v=folio1" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -121,6 +121,7 @@
             <fieldset class="segmented" aria-label="Этап работы над персонажем">
               <label><input type="radio" name="study-stage" value="sketch"><span>Эскиз</span></label>
               <label><input type="radio" name="study-stage" value="color"><span>Цвет</span></label>
+              <label class="book-only"><input type="radio" name="study-stage" value="compare"><span>Сравнить</span></label>
             </fieldset>
             <button type="button" class="text-button study-replay" aria-label="Повторить анимацию" hidden>Повторить<span> анимацию</span></button>
           </div>
@@ -131,8 +132,23 @@
             <img class="study-color" src="assets/character-color.jpg" loading="lazy" width="1217" height="1680" alt="Цветная иллюстрация персонажа на фоне голубого неба">
             <canvas class="study-paint" aria-hidden="true" hidden></canvas>
             <span class="study-phase" role="status" hidden></span>
+            <div class="comparison book-only">
+              <input type="range" min="0" max="100" value="50" aria-label="Доля эскиза слева, в процентах">
+              <span aria-hidden="true">↔</span>
+            </div>
           </div>
-          <figcaption class="art-credit"><cite>What's up?</cite><span>Kan Liu</span></figcaption>
+          <figcaption class="art-credit"><cite>What's up?</cite><span>Kan Liu</span>
+            <svg class="study-swatches book-only" viewBox="0 0 188 38" aria-hidden="true">
+              <defs>
+                <path id="dab" d="M0 30 12 4 15 2 13 8 18 0 35 2 34 6 37 2 24 32 23 28 19 35 16 32 4 33 8 23 2 32Z"/>
+              </defs>
+              <use href="#dab" fill="#588ac4"/>
+              <use href="#dab" x="37" y="2" fill="#e7b6ae"/>
+              <use href="#dab" x="74" fill="#c54637"/>
+              <use href="#dab" x="111" y="3" fill="#713a40"/>
+              <use href="#dab" x="148" fill="#252636"/>
+            </svg>
+          </figcaption>
         </figure>
       </section>
 
@@ -140,7 +156,7 @@
         <div class="program-copy">
           <p class="eyebrow"><span aria-hidden="true"></span> Программа</p>
           <h2 id="program-title">Четыре шага<br>к <em>своей сцене.</em></h2>
-          <div class="module-list" aria-label="Модули программы">
+          <div class="module-list" id="program-plates" aria-label="Модули программы">
             <button type="button" class="module" data-module="foundation" aria-pressed="true"><span>01</span> Линия и форма</button>
             <button type="button" class="module" data-module="light" aria-pressed="false"><span>02</span> Свет и цвет</button>
             <button type="button" class="module" data-module="character" aria-pressed="false"><span>03</span> Персонаж</button>
@@ -226,15 +242,15 @@
           <h3 id="events-title">Афиша <span>Январь 2027</span></h3>
           <button class="event" type="button" aria-haspopup="dialog">
             <img src="moon.jpg" alt="" loading="lazy">
-            <span><small>14 янв <i></i> Мастер-класс</small><strong>Сила ракурса</strong></span>
+            <span><small><time datetime="2027-01-14">14 янв</time> <i></i> Мастер-класс</small><strong>Сила ракурса</strong></span>
           </button>
           <button class="event" type="button" aria-haspopup="dialog">
             <img src="lantern.jpg" alt="" loading="lazy">
-            <span><small>21 янв <i></i> Открытый урок</small><strong>Один источник света</strong></span>
+            <span><small><time datetime="2027-01-21">21 янв</time> <i></i> Открытый урок</small><strong>Один источник света</strong></span>
           </button>
           <button class="event" type="button" aria-haspopup="dialog">
             <img src="spectrum.jpg" alt="" loading="lazy">
-            <span><small>28 янв <i></i> Арт-джем</small><strong>Цвет на пределе</strong></span>
+            <span><small><time datetime="2027-01-28">28 янв</time> <i></i> Арт-джем</small><strong>Цвет на пределе</strong></span>
           </button>
         </aside>
         <p class="art-credit practice-credit"><span>Z.W. Gu</span></p>

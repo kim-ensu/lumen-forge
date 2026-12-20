@@ -243,6 +243,8 @@
   const controls = document.querySelector(".segmented");
   const choices = [...controls.querySelectorAll("input")];
   const replay = document.querySelector(".study-replay");
+  const split = study.querySelector(".comparison input");
+  split.addEventListener("input", () => study.style.setProperty("--split", split.value + "%"));
   let paintFrame;
   let paintRun = 0;
 
@@ -250,7 +252,7 @@
     study.dataset.stage = stage;
     for (const choice of choices) choice.checked = choice.value === stage;
     for (const [name, image] of Object.entries(studyImages)) {
-      if (name === stage) image.removeAttribute("aria-hidden");
+      if (name === stage || stage === "compare") image.removeAttribute("aria-hidden");
       else image.setAttribute("aria-hidden", "true");
     }
   }

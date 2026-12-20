@@ -88,6 +88,10 @@ function setupEditions() {
   function apply(book) {
     const edition = book ? "book" : "canvas";
     root.dataset.edition = edition;
+    if (!book && document.querySelector('[name="study-stage"][value="compare"]:checked')) {
+      document.querySelector('[name="study-stage"][value="color"]').click();
+    }
+    moduleAutoplay.setAttribute("aria-controls", book ? "program-plates" : "program-artwork");
     buttons.forEach((button, index) => button.setAttribute("aria-pressed", String(index === Number(book))));
     theme.content = book ? "#f6f2e9" : "#101116";
     palette(edition);
@@ -337,6 +341,15 @@ const moduleLayers = moduleButtons.map((button, index) => {
   return layer;
 });
 
+// The book spreads all four plates across the page, sharing the canvas edition's sources.
+const plates = moduleLayers.map((layer, index) => {
+  const plate = layer.querySelector("img").cloneNode();
+  plate.className = "book-only";
+  plate.alt = "";
+  moduleButtons[index].append(plate);
+  return plate;
+});
+
 let currentModule = 0;
 let moduleTimer;
 let moduleRequest = 0;
@@ -364,7 +377,8 @@ async function showModule(index, automatic = false) {
 
   const layer = moduleLayers[index];
   try {
-    await layer.querySelector("img").decode();
+    const book = document.documentElement.dataset.edition === "book";
+    await (book ? plates[index] : layer.querySelector("img")).decode();
   } catch {
     if (request === moduleRequest) scheduleModule((index + 1) % moduleButtons.length);
     return;
@@ -605,7 +619,7 @@ document.querySelectorAll(".event").forEach((card, index) => {
     const [time, duration, host, description] = eventDetails[index];
     eventDialog.querySelector("img").src = card.querySelector("img").src;
     eventDialog.querySelector("h2").textContent = card.querySelector("strong").textContent;
-    const date = card.querySelector("small").textContent.trim().split(" ")[0];
+    const date = card.querySelector("time").textContent.split(" ")[0];
     eventDialog.querySelector(".event-when").textContent = date + " января 2027 · " + time + " МСК · " + duration;
     eventDialog.querySelector(".event-description").textContent = description;
     eventDialog.querySelector(".event-host").textContent = "Ведёт " + host + " · Онлайн";
