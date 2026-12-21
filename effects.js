@@ -244,19 +244,7 @@
     sketch: study.querySelector(".city-sketch"),
     color: study.querySelector(".city-color")
   };
-  let studyImages, cityPen;
-  function prepareCity() {
-    if (studyImages !== city || !city.color.naturalWidth) return;
-    try {
-      cityPen ??= cityStudy.prepare(city.color, city.sketch);
-      if (studyCanvas.hidden) cityPen.renderSketch();
-    } catch {
-      // Browsers can block canvas pixel reads when opening index.html via file://.
-      setStudyStage("color");
-      replay.hidden = true;
-    }
-  }
-  city.color.addEventListener("load", prepareCity);
+  let studyImages, cityFrames;
   const controls = document.querySelector(".segmented");
   const choices = [...controls.querySelectorAll("input")];
   const replay = document.querySelector(".study-replay");
@@ -280,17 +268,21 @@
     studyCanvas.hidden = true;
     status.hidden = true;
     status.textContent = "";
-    if (studyImages === city) cityPen?.renderSketch();
   }
 
   function paintCity() {
-    prepareCity();
-    if (!cityPen) return;
     const { width, height, phases } = cityStudy;
-    studyCanvas.width = city.sketch.width;
-    studyCanvas.height = city.sketch.height;
-    cityPen.reset(studyContext);
-    const framing = { x: 0, y: 0, scale: studyCanvas.width / width };
+    try {
+      cityFrames ??= cityStudy.prepare(city.sketch);
+    } catch (error) {
+      // file:// may block reading the timing mask. Keep the sketch and slider usable.
+      if (error.name !== "SecurityError") throw error;
+      setStudyStage("sketch");
+      replay.hidden = true;
+      return;
+    }
+    let advance = cityStudy.startDrawing(studyContext, cityFrames);
+    const framing = { x: 0, y: 0, scale: 1 };
     const regions = phases.map(phase => ({ ...phase, paths: phase.shapes.map(d => new Path2D(d)) }));
     const last = regions.at(-1);
     setStudyStage("drawing");
@@ -306,9 +298,14 @@
         return;
       }
       if (elapsed < regions[0].start) {
-        cityPen.advance(elapsed);
+        advance(elapsed);
       } else {
-        studyContext.drawImage(city.sketch, 0, 0, width, height);
+        if (advance) {
+          advance = null;
+          studyCanvas.width = width;
+          studyCanvas.height = height;
+        }
+        studyContext.clearRect(0, 0, width, height);
         const label = colorRegions(studyContext, city.color, framing, regions, elapsed);
         if (status.textContent !== label) status.textContent = label;
       }
@@ -327,8 +324,7 @@
     setStudyStage("blank");
     const currentRun = paintRun;
     try {
-      if (studyImages === city) await city.color.decode();
-      else await Promise.all(Object.values(studyImages).map(image => image.decode()));
+      await Promise.all(Object.values(studyImages).map(image => image.decode()));
     } catch {
       if (currentRun !== paintRun) return;
       stopWatchingStudy();
@@ -438,7 +434,6 @@
     studyImages = document.documentElement.dataset.edition === "book" ? city : character;
     setStudyStage("blank");
     updateReplay();
-    prepareCity();
     if (!replay.hidden) studyObserver.observe(studyArt);
   }
   openStudy();
@@ -454,10 +449,7 @@
     playPainting();
   });
   window.addEventListener("resize", () => {
-    if (studyImages === city) {
-      // The animated pen shares the sketch renderer. Finish its stroke before resizing.
-      if (studyCanvas.hidden) cityPen?.renderSketch();
-    } else if (!studyCanvas.hidden) {
+    if (studyImages !== city && !studyCanvas.hidden) {
       setStudyStage("color");
       stopPainting();
     }

@@ -11,12 +11,12 @@
   <script>
     if (new URLSearchParams(location.search).get("view") === "book") document.documentElement.dataset.edition = "book";
   </script>
-  <link rel="stylesheet" href="styles.css?v=curves1">
+  <link rel="stylesheet" href="styles.css?v=ink1">
   <script src="main.js?v=curves1" defer></script>
   <script src="petals.js?v=fall3" defer></script>
   <script src="study-strokes.js" defer></script>
-  <script src="city-study.js?v=curves1" defer></script>
-  <script src="effects.js?v=curves1" defer></script>
+  <script src="city-study.js?v=ink1" defer></script>
+  <script src="effects.js?v=ink1" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -132,7 +132,7 @@
           <div class="study-art">
             <img class="study-sketch canvas-only" src="assets/character-sketch.jpg" loading="lazy" width="944" height="1146" alt="Линейный эскиз персонажа" aria-hidden="true">
             <img class="study-color canvas-only" src="assets/character-color.jpg" loading="lazy" width="1217" height="1680" alt="Цветная иллюстрация персонажа на фоне голубого неба">
-            <canvas class="city-sketch book-only" width="1920" height="632" role="img" aria-label="Контур воздушного корабля и городских крыш"></canvas>
+            <img class="city-sketch book-only" src="city-ink.png" loading="lazy" width="2172" height="724" alt="Эскиз тушью по иллюстрации «Воздушный город». Корабль с пассажирами и белые лисы над крышами.">
             <img class="city-color book-only" src="assets/skylines-1920.jpg" loading="lazy" width="1920" height="632" alt="Воздушный корабль парит над городом среди белых лис">
             <canvas class="study-paint" aria-hidden="true" hidden></canvas>
             <span class="study-phase" role="status" hidden></span>

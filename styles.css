@@ -1974,21 +1974,24 @@ dialog::backdrop { background: #0c0d13d9; backdrop-filter: blur(9px); }
     transform: none;
   }
   & .study-art {
+    container-type: size;
     height: 100%;
     min-height: 0;
     border: 1px solid var(--line);
     box-shadow: 0 8px 18px #46342212;
   }
-  & .study-art :is(.city-color,.city-sketch,.study-paint) {
+  /* Register the ink plate, colour and animated mask to the same 1920×632 frame. */
+  & .study-art .city-color { object-position: 32% 48%; }
+  & .study-art :is(.city-sketch,.study-paint) {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 32% 48%;
+    inset: 48% auto auto 32%;
+    translate: -32% -48%;
+    width: max(100cqw, 100cqh * 1920 / 632);
+    height: max(100cqh, 100cqw * 632 / 1920);
+    max-width: none;
+    object-fit: fill;
   }
-  & .study[data-stage="blank"] .city-sketch,
-  & .study[data-stage="sketch"] .city-color { visibility: hidden; }
+  & .study:is([data-stage="blank"],[data-stage="drawing"],[data-stage="sketch"]) .city-color { visibility: hidden; }
   & .study::before {
     content: "";
     position: absolute;
@@ -2003,7 +2006,10 @@ dialog::backdrop { background: #0c0d13d9; backdrop-filter: blur(9px); }
   }
   & .study .art-credit { margin: 0; padding-top: 14px; height: 42px; align-items: center; gap: 8px; }
   & .study .art-credit span::before { content: "/ "; }
+  & .study:is([data-stage="drawing"],[data-stage="sketch"],[data-stage="compare"]) .art-credit span::before { content: "/ По работе "; }
   & .study-swatches { width: min(34%,130px); margin-left: auto; }
+  & .study .art-credit :is(cite,span) { flex: none; }
+  & .study .study-swatches { min-width: 0; }
   & .segmented { grid-template-columns: repeat(3,auto); }
   & .segmented::before { display: none; }
   & .segmented input:checked + span { background: var(--accent); }
